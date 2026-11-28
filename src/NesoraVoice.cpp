@@ -47,12 +47,14 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
     std::ifstream stream(filepath);
 
     if (!stream.is_open()) {
-        std::cout << "ファイルを開くのに失敗しちゃったよ" << std::endl;
+        //std::cout << "ファイルを開くのに失敗しちゃったよ" << std::endl;
+        throw std::invalid_argument("ファイルを開くのに失敗しちゃったよ");
         return 1;
     }
 
     if (!nlohmann::json::accept(stream, true)) {
-        std::cout << "jsonのフォーマットが不正で読み込めなかったよ" << std::endl;
+        //std::cout << "jsonのフォーマットが不正で読み込めなかったよ" << std::endl;
+        throw std::invalid_argument("jsonのフォーマットが不正で読み込めなかったよ");
         return 1;
     }
 
@@ -61,27 +63,33 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
 	nlohmann::json json = nlohmann::json::parse(stream);
 
     if (!json.contains("name")) {
-        std::cout << "nameがないよ" << std::endl;
+        //std::cout << "nameがないよ" << std::endl;
+        throw std::invalid_argument("nameがないよ");
         return 1;
     }
     if (!json.contains("version")) {
-        std::cout << "versionがないよ" << std::endl;
+        //std::cout << "versionがないよ" << std::endl;
+        throw std::invalid_argument("versionがないよ");
         return 1;
     }
     if (!json.contains("f0")) {
-        std::cout << "f0がないよ" << std::endl;
+        //std::cout << "f0がないよ" << std::endl;
+        throw std::invalid_argument("f0がないよ");
         return 1;
     }
     if (!json.contains("fricative")) {
-        std::cout << "fricativeがないよ" << std::endl;
+        //std::cout << "fricativeがないよ" << std::endl;
+        throw std::invalid_argument("fricativeがないよ");
         return 1;
     }
     if (!json.contains("formants")) {
-        std::cout << "formantsがないよ" << std::endl;
+        //std::cout << "formantsがないよ" << std::endl;
+        throw std::invalid_argument("formantsがないよ");
         return 1;
     }
     if (!json.contains("consonants")) {
-        std::cout << "consonantsがないよ" << std::endl;
+        //std::cout << "consonantsがないよ" << std::endl;
+        throw std::invalid_argument("consonantsがないよ");
         return 1;
     }
 
@@ -103,23 +111,6 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
 
     data.constants = json.at("consonants").get<std::map<std::string, NesoraFuruConstantData>>();
 
-    //std::cout << "name:" << data.name << std::endl << "version:" << data.version << std::endl << "f0:" << data.f0 << std::endl;
-    //std::cout << "formants" << std::endl;
-    //for (int i = 0;i < vowel_list.size();i++) {
-    //    std::cout << vowel_list[i] << " :" << std::endl;
-    //    for (int j = 0;j < data.voice.vowelFormantCube[i].buffer.size();j++) {
-    //        std::cout << "  (" << data.voice.vowelFormantCube[i].buffer[j].f << ", " << data.voice.vowelFormantCube[i].buffer[j].h << ", " << data.voice.vowelFormantCube[i].buffer[j].w << ")" << std::endl;
-    //    }
-    //}
-    //std::cout << "constants" << std::endl;
-    //for (const auto& cons : data.constants) {
-    //    std::cout << cons.first << " :" << std::endl;
-    //    for (int j = 0;j < cons.second.volumes.size();j++) {
-    //        std::cout << "  (" << cons.second.volumes[j].time << ", " << cons.second.volumes[j].v << "), ";
-    //    }
-    //    std::cout << std::endl;
-    //}
-    
     return 0;
 }
 

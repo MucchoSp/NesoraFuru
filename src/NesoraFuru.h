@@ -109,8 +109,10 @@ namespace nesora {
 	class NesoraAnalyzer {
 	public:
 
-		NesoraAnalyzer(const std::string& dictionaly, const std::string& voice);
+		NesoraAnalyzer(const std::string& dictionary, const std::string& voice);
 		~NesoraAnalyzer();
+
+		int SetAnalyzer(const std::string& dictionary, const std::string& voice);
 
 		NesoraProsodyData Analyze(const std::string& script, double speed = 1.0);
 

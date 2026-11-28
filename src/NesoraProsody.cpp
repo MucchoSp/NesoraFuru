@@ -57,6 +57,18 @@ namespace nesora {
             throw std::invalid_argument("Expected a Japanese HTS_TTS_JPN voice");
     }
 
+    int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const std::string& voice) {
+        if (!Mecab_load(&state_->mecab, dictionary.c_str()))
+            throw std::runtime_error("Cannot load Open JTalk dictionary: " + dictionary);
+        std::string path = voice;
+        char* models[] = { path.data() };  // hts_engine 1.10 takes char**
+        if (!HTS_Engine_load(&state_->engine, models, 1))
+            throw std::runtime_error("Cannot load HTS voice: " + voice);
+        if (std::strcmp(HTS_Engine_get_fullcontext_label_format(&state_->engine), "HTS_TTS_JPN") != 0)
+            throw std::invalid_argument("Expected a Japanese HTS_TTS_JPN voice");
+    }
+
+
     NesoraProsodyData NesoraAnalyzer::Analyze(const std::string& utf8, double speed) {
         // 1 回につき有効な UTF-8 の短い発話を入力する。
         if (utf8.size() > 1023 || utf8.find('\0') != std::string::npos)

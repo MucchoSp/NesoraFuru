@@ -66,6 +66,7 @@ namespace nesora {
             throw std::runtime_error("Cannot load HTS voice: " + voice);
         if (std::strcmp(HTS_Engine_get_fullcontext_label_format(&state_->engine), "HTS_TTS_JPN") != 0)
             throw std::invalid_argument("Expected a Japanese HTS_TTS_JPN voice");
+        return 0;
     }
 
 

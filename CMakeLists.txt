@@ -35,7 +35,7 @@ add_library(NesoraFuruLib SHARED
 add_library(NesoraFuru::NesoraFuru ALIAS NesoraFuruLib)
 
 set_target_properties(NesoraFuruLib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
-target_compile_features(NesoraFuruLib PUBLIC cxx_std_20)
+target_compile_features(NesoraFuruLib PUBLIC cxx_std_17)
 
 set(open_jtalk_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/lib/open_jtalk/src")
 target_include_directories(NesoraFuruLib

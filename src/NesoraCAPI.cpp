@@ -15,7 +15,8 @@ extern "C" const char* nesora_synthesize_wav(
         return "A path or the input text is empty.";
 
     try {
-        nesora::NesoraFuru furu(dictionary, model);
+        nesora::NesoraFuru furu;
+        furu.SetAnalyzer(new nesora::NesoraAnalyzer(dictionary, model));
 
         if (furu.LoadVoice(json))
             return "Could not load voice parameters from JSON.";
@@ -49,7 +50,8 @@ extern "C" const char* nesora_synthesize_wav_from_default_dictionary(
         return "A path or the input text is empty.";
 
     try {
-        nesora::NesoraFuru furu("..\\dictionaries\\open_jtalk_dic_utf_8-1.11", "..\\dictionaries\\MMDAgent_Example-1.8\\Voice\\mei\\mei_normal.htsvoice");
+        nesora::NesoraFuru furu;
+        furu.SetAnalyzer(new nesora::NesoraAnalyzer("..\\dictionaries\\open_jtalk_dic_utf_8-1.11", "..\\dictionaries\\MMDAgent_Example-1.8\\Voice\\mei\\mei_normal.htsvoice"));
 
         if (furu.LoadVoice(json))
             return "Could not load voice parameters from JSON.";

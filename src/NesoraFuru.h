@@ -228,24 +228,25 @@ namespace nesora {
 	class NesoraFuru {
 	public:
 
-		NesoraFuru() : analyzer("D:\\open_jtalk_dic_utf_8-1.11", "D:\\MMDAgent_Example-1.8\\Voice\\mei\\mei_normal.htsvoice") {}
-		NesoraFuru(const std::string& dictionaly, const std::string& voice) : analyzer(dictionaly, voice) {}
+		NesoraFuru() {}
 
 		// 日本語の文章を入力して合成をする
 		std::vector<double> Synthesize(std::string script);
-		void SetVoice(NesoraFuruVoice nesoraFuruVocie) {
+		void SetVoice(const NesoraFuruVoice& nesoraFuruVocie) {
 			voice = nesoraFuruVocie;
 		}
 		int LoadVoice(std::string filepath) {
 			return voice.LoadVoice(filepath);
 		}
+		void SetAnalyzer(NesoraAnalyzer* nesoraFuruAnalyzer) {
+			analyzer = nesoraFuruAnalyzer;
+		}
 
 	private:
 
-		std::string script;
 		NesoraFuruVoice voice;
 		NesoraSynthesizeFormant synthesizer;
-		NesoraAnalyzer analyzer;
+		NesoraAnalyzer* analyzer;
 
 		double samplingFrequency = 48000.0;
 

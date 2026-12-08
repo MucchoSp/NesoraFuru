@@ -189,6 +189,8 @@ namespace nesora {
 		NesoraVoice voice;
 		std::map<std::string, NesoraFuruConstantData> constants;
 		double f0;
+		double intonationScale = 1.0;
+		bool matchVoiceF0 = false;
 		double fricative;
 	};
 

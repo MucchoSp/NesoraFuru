@@ -1,4 +1,5 @@
 #include "NesoraFuru.h"
+#include <cmath>
 
 using namespace nesora;
 
@@ -93,9 +94,19 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
         return 1;
     }
 
+    const double f0 = json.at("f0").get<double>();
+    const double scale = json.value("intonationScale", 1.0);
+    const bool match = json.value("matchVoiceF0", false);
+    if (!std::isfinite(f0) || f0 <= 0.0)
+        throw std::invalid_argument("f0には正の周波数（Hz）を指定してね");
+    if (!std::isfinite(scale) || scale < 0.0)
+        throw std::invalid_argument("intonationScaleには0以上を指定してね");
+
     data.name = json.at("name").get<std::string>();
     data.version = json.at("version").get<std::string>();
-    data.f0 = json.at("f0").get<double>();
+    data.f0 = f0;
+    data.intonationScale = scale;
+    data.matchVoiceF0 = match;
     data.fricative = json.at("fricative").get<double>();
 
     std::array<std::string, 8> vowel_list = { "u","i","A","a","m","m","n","n" };
@@ -248,12 +259,49 @@ NesoraTimeArray<double> NesoraFuruVoice::GenerateVolumes(std::vector<NesoraSegme
 }
 
 
+// 有声フレームの音程差を半音単位で伸縮し、Hzの算術平均を目標にそろえる。
+static void AdjustPitch(std::vector<double>& curve, const NesoraFuruVoiceData& voice) {
+    if (!voice.matchVoiceF0 && voice.intonationScale == 1.0)
+        return;
+
+    size_t count = 0;
+    double mean = 0.0;
+    double peak = 0.0;
+    for (double hz : curve) {
+        if (hz > 0.0) {
+            mean += (hz - mean) / ++count;
+            peak = std::max(peak, hz);
+        }
+    }
+    if (count == 0)
+        return;
+
+    const double target = voice.matchVoiceF0 ? voice.f0 : mean;
+    double weightSum = 0.0;
+    for (double& hz : curve) {
+        if (hz > 0.0) {
+            hz = std::pow(hz / peak, voice.intonationScale);
+            if (hz == 0.0)
+                throw std::out_of_range("抑揚が大きすぎかも");
+            weightSum += hz;
+        }
+    }
+    const double meanWeight = weightSum / count;
+    for (double& weight : curve) {
+        if (weight > 0.0) {
+            weight = (weight / meanWeight) * target;
+            if (!std::isfinite(weight) || weight == 0.0)
+                throw std::out_of_range("ピッチが表現可能な範囲を超えているかも");
+        }
+    }
+}
+
 NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyData r) {
     NesoraSynthesizeVector svec;
     svec.SetVoice(data.voice);
 
 
-    int len = r.f0.size() * r.frame_size;
+    AdjustPitch(r.f0, data);
     svec.AddFrequency(0, data.f0);
     for (size_t i = 0; i < r.f0.size(); i++) {
         if (r.f0[i] == 0)

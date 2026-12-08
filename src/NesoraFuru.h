@@ -115,15 +115,15 @@ namespace nesora {
 		int SetAnalyzer(const std::string& dictionary, const std::string& voice);
 
 		NesoraProsodyData Analyze(const std::string& script, double speed = 1.0);
-
+		NesoraProsodyData AnalyzeAques(const std::string& kana, double speed = 1.0);
+		
 	private:
-
+		
+		NesoraProsodyData Synthesize(double speed);
 		struct State;
 		std::unique_ptr<State> state_;
 
 	};
-
-
 
 
 
@@ -229,9 +229,11 @@ namespace nesora {
 	public:
 
 		NesoraFuru() {}
+		~NesoraFuru();
 
 		// 日本語の文章を入力して合成をする
 		std::vector<double> Synthesize(std::string script);
+		std::vector<double> SynthesizeAques(std::string script);
 		void SetVoice(const NesoraFuruVoice& nesoraFuruVocie) {
 			voice = nesoraFuruVocie;
 		}

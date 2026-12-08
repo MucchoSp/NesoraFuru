@@ -4,6 +4,7 @@
 #include <mecab.h>
 #include <njd.h>
 #include <jpcommon.h>
+#include <jpcommon_rule_utf_8.h>
 #include <text2mecab.h>
 #include <mecab2njd.h>
 #include <njd_set_pronunciation.h>
@@ -14,7 +15,103 @@
 #include <njd_set_long_vowel.h>
 #include <njd2jpcommon.h>
 
+#include <codecvt>
+#include <cstdlib>
+#include <locale>
+#include <new>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+
 namespace nesora {
+
+    namespace aqkana {
+        inline void push(JPCommon& jp, const std::string& pronunciation, int nucleus) {
+            auto* node = static_cast<JPCommonNode*>(std::calloc(1, sizeof(JPCommonNode)));
+            if (!node) throw std::bad_alloc();
+            JPCommonNode_initialize(node);
+            JPCommonNode_set_pron(node, pronunciation.c_str());
+            JPCommonNode_set_pos(node, "名詞-普通名詞");
+            JPCommonNode_set_ctype(node, "*");
+            JPCommonNode_set_cform(node, "*");
+            JPCommonNode_set_acc(node, nucleus);
+            JPCommonNode_set_chain_flag(node, 0); // 1 ノードで 1 アクセント句
+            JPCommon_push(&jp, node);
+        }
+
+        inline char32_t katakana(char32_t c) {
+            return (c >= U'ぁ' && c <= U'ゖ') ? c + (U'ア' - U'あ') : c;
+        }
+
+        inline bool small_kana(char32_t c) {
+            return std::u32string_view(U"ァィゥェォャュョヮヵヶ").find(katakana(c))
+                != std::u32string_view::npos;
+        }
+
+        inline bool supported_mora(const std::string& text) {
+            for (std::size_t i = 0; jpcommon_mora_list[i]; i += 3)
+                if (text == jpcommon_mora_list[i]) return true;
+            return false;
+        }
+
+        inline void parse(JPCommon& jp, const std::string& utf8) {
+            if (utf8.size() > 1023) throw std::invalid_argument("Split long kana input");
+            std::wstring_convert<std::codecvt_utf8<char32_t>, char32_t> codec;
+            const auto input = codec.from_bytes(utf8);
+            if (codec.converted() != utf8.size()) throw std::invalid_argument("Incomplete UTF-8");
+
+            int count = 0, nucleus = 0;
+            std::string pronunciation;
+            for (std::size_t i = 0; i < input.size();) {
+                char32_t c = input[i++];
+                if (c == U'\'') {
+                    if (!count || nucleus) throw std::invalid_argument("Misplaced accent mark");
+                    nucleus = count;
+                    continue;
+                }
+                if (c == U'/' || c == U'、' || c == U'。' || c == U'？') {
+                    if (!count) throw std::invalid_argument("Empty accent phrase");
+                    push(jp, pronunciation, nucleus);
+                    pronunciation.clear();
+                    count = nucleus = 0;
+                    if (c == U'？') push(jp, "？", 0);
+                    if (c == U'、') {
+                        if (i == input.size()) throw std::invalid_argument("Use an internal comma or final period");
+                        push(jp, "、", 0);
+                    }
+                    if ((c == U'。' || c == U'？') && i != input.size())
+                        throw std::invalid_argument("Pass one sentence at a time");
+                    if (c == U'/' && i == input.size()) throw std::invalid_argument("Expected another phrase");
+                    continue;
+                }
+                const bool devoice = c == U'_';
+                if (devoice) {
+                    if (i == input.size()) throw std::invalid_argument("Expected katakana after _");
+                    c = input[i++];
+                }
+                if (small_kana(c)) throw std::invalid_argument("Small kana must follow its base kana");
+                std::u32string mora(1, c);
+                if (i < input.size() && small_kana(input[i])) mora += input[i++];
+                auto original = codec.to_bytes(mora);
+                for (auto& letter : mora) letter = katakana(letter);
+                const auto kana = codec.to_bytes(mora);
+                if (devoice) {
+                    static constexpr std::string_view allowed = " キ ク スィ ス ティ トゥ ヒ フ ピ プ シ シュ チ チュ ツィ ツ フィ ";
+                    if (allowed.find(" " + original + " ") == allowed.npos)
+                        throw std::invalid_argument("Unsupported devoicing mark: " + original);
+                }
+                if (kana == "ー") {
+                    if (!count) throw std::invalid_argument("Phrase starts with a long vowel");
+                } else if (!supported_mora(kana)) {
+                    throw std::invalid_argument("Unsupported kana token: " + original);
+                }
+                pronunciation += kana;
+                if (devoice) pronunciation += JPCOMMON_MORA_UNVOICE;
+                ++count;
+            }
+            if (count) push(jp, pronunciation, nucleus);
+        }
+    }// namespace aqkana
 
 	struct NesoraAnalyzer::State {
         Mecab mecab;
@@ -74,20 +171,9 @@ namespace nesora {
         // 1 回につき有効な UTF-8 の短い発話を入力する。
         if (utf8.size() > 1023 || utf8.find('\0') != std::string::npos)
             throw std::invalid_argument("Expected one short UTF-8 utterance without NUL");
-        if (!std::isfinite(speed) || speed < 0.25 || speed > 4.0)
-            throw std::invalid_argument("Sample supports speed from 0.25 to 4.0");
-
         auto& s = *state_;
         s.reset_utterance();
-        auto* engine = &s.engine;
-
-        //HTS_Engine_add_half_tone(engine, 1.0);
-
-        NesoraProsodyData out{};
-        out.frame_seconds = static_cast<double>(HTS_Engine_get_fperiod(engine))
-            / HTS_Engine_get_sampling_frequency(engine);
-        out.frame_size = HTS_Engine_get_fperiod(engine);
-        if (utf8.empty()) return out;
+        if (utf8.empty()) return Synthesize(speed);
 
         // ASCII の全角化で 1 バイトが最大 3 バイトに増える。
         std::vector<char> normalized(3 * utf8.size() + 1);
@@ -96,7 +182,7 @@ namespace nesora {
             throw std::invalid_argument("Split long input into shorter utterances");
         if (!Mecab_analysis(&s.mecab, normalized.data()))
             throw std::runtime_error("MeCab analysis failed");
-        if (!Mecab_get_size(&s.mecab)) return out;
+        if (!Mecab_get_size(&s.mecab)) return Synthesize(speed);
 
         mecab2njd(&s.njd, Mecab_get_feature(&s.mecab), Mecab_get_size(&s.mecab));
         njd_set_pronunciation(&s.njd);
@@ -106,6 +192,31 @@ namespace nesora {
         njd_set_unvoiced_vowel(&s.njd);
         njd_set_long_vowel(&s.njd);
         njd2jpcommon(&s.jp, &s.njd);
+        return Synthesize(speed);
+    }
+
+    NesoraProsodyData NesoraAnalyzer::AnalyzeAques(const std::string& kana, double speed) {
+        state_->reset_utterance();
+        aqkana::parse(state_->jp, kana);
+        auto out = Synthesize(speed);
+        // 入力で無声化を指定した母音は、その区間の F0 も無声とする。
+        for (const auto& p : out.phones) {
+            if (p.text == "I" || p.text == "U")
+                std::fill(out.f0.begin() + p.begin_frame, out.f0.begin() + p.end_frame, 0.0);
+        }
+        return out;
+    }
+
+    NesoraProsodyData NesoraAnalyzer::Synthesize(double speed) {
+        if (!std::isfinite(speed) || speed < 0.25 || speed > 4.0)
+            throw std::invalid_argument("Sample supports speed from 0.25 to 4.0");
+        auto& s = *state_;
+        auto* engine = &s.engine;
+        NesoraProsodyData out{};
+        out.frame_seconds = static_cast<double>(HTS_Engine_get_fperiod(engine))
+                        / HTS_Engine_get_sampling_frequency(engine);
+        out.frame_size = HTS_Engine_get_fperiod(engine);
+        if (!s.jp.head) return out;
         JPCommon_make_label(&s.jp);
         const int count = JPCommon_get_label_size(&s.jp);
         if (count <= 2) return out;

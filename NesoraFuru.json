@@ -679,6 +679,43 @@
       ],
       "frequencys": []
     },
+    "f": {
+      "vowelVetors": [
+        {
+          "time": 0.0,
+          "vector": [ 0.0, 0.0, 0.0 ]
+        },
+        {
+          "time": -0.01,
+          "vector": [ 0.0, 0.0, 0.0 ]
+        }
+      ],
+      "volumes": [
+        {
+          "time": 0.0,
+          "value": 0.0
+        },
+        {
+          "time": 0.0025,
+          "value": 1.0
+        },
+        {
+          "time": -0.01,
+          "value": 1.0
+        }
+      ],
+      "fricatives": [
+        {
+          "time": 0.0,
+          "value": 1.0
+        },
+        {
+          "time": -0.01,
+          "value": 1.0
+        }
+      ],
+      "frequencys": []
+    },
     "sh": {
       "vowelVetors": [
         {
@@ -836,6 +873,107 @@
         },
         {
           "time": -0.01,
+          "value": 1.0
+        }
+      ],
+      "fricatives": [],
+      "frequencys": []
+    },
+
+    "ky": {
+      "vowelVetors": [
+        {
+          "time": 0.0,
+          "vector": [ 1.0, 0.0, 0.0 ]
+        },
+        {
+          "time": -0.02,
+          "vector": [ 1.0, 0.0, 0.0 ]
+        },
+        {
+          "time": -0.01,
+          "vector": [ 0.0, 1.0, 0.0 ]
+        }
+      ],
+      "volumes": [
+        {
+          "time": 0.0,
+          "value": 0.0
+        },
+        {
+          "time": -0.0225,
+          "value": 0.0
+        },
+        {
+          "time": -0.02,
+          "value": 1.0
+        },
+        {
+          "time": -0.0175,
+          "value": 0.0
+        },
+        {
+          "time": -0.01,
+          "value": 1.0
+        }
+      ],
+      "fricatives": [],
+      "frequencys": []
+    },
+    "ny": {
+      "vowelVetors": [
+        {
+          "time": 0.0,
+          "vector": [ 1.0, 0.0, 1.0 ]
+        },
+        {
+          "time": -0.02,
+          "vector": [ 1.0, 1.0, 0.0 ]
+        },
+        {
+          "time": -0.01,
+          "vector": [ 1.0, 0.0, 1.0 ]
+        }
+      ],
+      "volumes": [
+        {
+          "time": 0.0,
+          "value": 1.0
+        },
+        {
+          "time": -0.01,
+          "value": 1.0
+        }
+      ],
+      "fricatives": [],
+      "frequencys": []
+    },
+    "ry": {
+      "vowelVetors": [
+        {
+          "time": 0.0,
+          "vector": [ 0.0, 1.0, 1.0 ]
+        },
+        {
+          "time": -0.015,
+          "vector": [ 0.0, 1.0, 1.0 ]
+        },
+        {
+          "time": -0.005,
+          "vector": [ 0.0, 1.0, 0.0 ]
+        }
+      ],
+      "volumes": [
+        {
+          "time": 0.0,
+          "value": 0.0
+        },
+        {
+          "time": 0.0025,
+          "value": 0.0
+        },
+        {
+          "time": -0.015,
           "value": 1.0
         }
       ],

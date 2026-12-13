@@ -243,6 +243,7 @@ NesoraTimeArray<double> NesoraFuruVoice::GenerateVolumes(std::vector<NesoraSegme
 
             if (constant == data.constants.end()) {
                 std::cout << p.text << " を何て読めばいいか分からないかも" << std::endl;
+                std::cout << p.begin_frame << ":" << p.end_frame << std::endl;
             }
             else {
                 for (const auto& vec : (*constant).second.volumes) {

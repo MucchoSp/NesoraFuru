@@ -66,6 +66,6 @@ add_executable(NesoraFuru src/main.cpp)
 target_link_libraries(NesoraFuru PRIVATE NesoraFuru::NesoraFuru)
 
 if(MSVC)
-  target_compile_options(NesoraFuruLib PRIVATE /utf-8)
-  target_compile_options(NesoraFuru PRIVATE /utf-8)
+  target_compile_options(NesoraFuruLib PRIVATE /utf-8 /permissive-)
+  target_compile_options(NesoraFuru PRIVATE /utf-8 /permissive-)
 endif()

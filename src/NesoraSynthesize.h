@@ -69,6 +69,26 @@ namespace nesora {
 		const bool operator!=(const NesoraSynthesizeFormantData&) const;
 	};
 
+	//NesoraTimeArrayでvector配列を使えるようにするための構造体
+	struct NesoraSynthesizeTimeVector {
+		std::vector<nsfloat> buffer;
+
+		NesoraSynthesizeTimeVector() {}
+		NesoraSynthesizeTimeVector(const std::vector<nsfloat>& input) {
+			buffer = input;
+		}
+		operator std::vector<nsfloat>() const {
+			return buffer;
+		}
+
+		const NesoraSynthesizeTimeVector operator*(const nsfloat&) const;
+		const NesoraSynthesizeTimeVector operator/(const nsfloat&) const;
+		const NesoraSynthesizeTimeVector operator+(const NesoraSynthesizeTimeVector&) const;
+		const NesoraSynthesizeTimeVector operator-(const NesoraSynthesizeTimeVector&) const;
+
+		const bool operator==(const NesoraSynthesizeTimeVector&) const;
+		const bool operator!=(const NesoraSynthesizeTimeVector&) const;
+	};
 
 
 
@@ -82,6 +102,11 @@ namespace nesora {
 		NesoraTimeArray<nsfloat> fric;		//声のかすれ率
 		NesoraTimeArray<nsfloat> nasal;		//声の鼻音率
 
+		NesoraTimeArray<NesoraSynthesizeTimeVector> intencitys;	//有声音の倍率
+		NesoraTimeArray<nsfloat> evenIntencity;	//偶数番目の倍音の大きさ
+		NesoraTimeArray<nsfloat> oddIntencity;	//奇数番目の倍音の大きさ
+		NesoraTimeArray<nsfloat> harmonicsTilt;	//倍音の傾斜
+
 	public:
 
 		NesoraSynthesizeFormant();
@@ -91,18 +116,27 @@ namespace nesora {
 		void SetVolumes(NesoraTimeArray<nsfloat> volumeDatas);
 		void SetFricatives(NesoraTimeArray<nsfloat> fricativeDatas);
 		void SetNasal(NesoraTimeArray<nsfloat> nasalDatas);
+		void SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas);
+		void SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas);
+		void SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas);
 
 		void AddFormant(NesoraTimeVariable<NesoraSynthesizeFormantData> formantDatas);
 		void AddFrequency(NesoraTimeVariable<nsfreq_t> frequencyDatas);
 		void AddVolume(NesoraTimeVariable<nsfloat> volumeDatas);
 		void AddFricative(NesoraTimeVariable<nsfloat> fricativeDatas);
 		void AddNasal(NesoraTimeVariable<nsfloat>nasalDatas);
+		void AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas);
+		void AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas);
+		void AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas);
 
 		void AddFormant(nsfloat t, NesoraSynthesizeFormantData formantData);
 		void AddFrequency(nsfloat t, nsfreq_t frequencyData);
 		void AddVolume(nsfloat t, nsfloat volumeData);
 		void AddFricative(nsfloat t, nsfloat fricativeData);
 		void AddNasal(nsfloat t, nsfloat nasalData);
+		void AddIntencity(nsfloat t, std::vector<nsfloat> intencityData);
+		void AddEvenIntencity(nsfloat t, nsfloat evenIntencityData);
+		void AddOddIntencity(nsfloat t, nsfloat oddIntencityData);
 
 		std::vector<nsfloat> MakeVoiceWave(const nsint& samplingFrequency);
 		std::vector<nsfloat> MakePhonemeWave(const nsint& samplingFrequency);
@@ -162,7 +196,6 @@ namespace nesora {
 
 
 
-
 	//音諳のベクトル合成用のクラス
 	class NesoraSynthesizeVector {
 	private:
@@ -174,6 +207,11 @@ namespace nesora {
 		NesoraTimeArray<nsfloat> vol;		//声の大きさ
 		NesoraTimeArray<nsfloat> fric;		//声のかすれ率
 		NesoraTimeArray<nsfloat> nasal;		//声の鼻音率
+
+		NesoraTimeArray<NesoraSynthesizeTimeVector> intencitys;	//有声音の倍率
+		NesoraTimeArray<nsfloat> evenIntencity;	//偶数番目の倍音の大きさ
+		NesoraTimeArray<nsfloat> oddIntencity;	//奇数番目の倍音の大きさ
+		NesoraTimeArray<nsfloat> harmonicsTilt;	//倍音の傾斜
 
 		NesoraSynthesizeFormant outputFormant;
 
@@ -189,18 +227,27 @@ namespace nesora {
 		void SetVolumes(NesoraTimeArray<nsfloat> volumeDatas);
 		void SetFricatives(NesoraTimeArray<nsfloat> fricativeDatas);
 		void SetNasal(NesoraTimeArray<nsfloat> nasalDatas);
+		void SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas);
+		void SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas);
+		void SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas);
 
 		void AddVowelVectors(NesoraTimeVariable<NesoraSynthesizeVowelVector> vowelVectorDatas);
 		void AddFrequencys(NesoraTimeVariable<nsfreq_t> frequencyDatas);
 		void AddVolumes(NesoraTimeVariable<nsfloat> volumeDatas);
 		void AddFricatives(NesoraTimeVariable<nsfloat> fricativeDatas);
 		void AddNasal(NesoraTimeVariable<nsfloat>nasalDatas);
+		void AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas);
+		void AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas);
+		void AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas);
 
 		void AddVowelVector(nsfloat t, NesoraSynthesizeVowelVector vowelVectorData);
 		void AddFrequency(nsfloat t, nsfreq_t frequencyData);
 		void AddVolume(nsfloat t, nsfloat volumeData);
 		void AddFricative(nsfloat t, nsfloat fricativeDatas);
 		void AddNasal(nsfloat t, nsfloat nasalData);
+		void AddIntencity(nsfloat t, std::vector<nsfloat> intencityData);
+		void AddEvenIntencity(nsfloat t, nsfloat evenIntencityData);
+		void AddOddIntencity(nsfloat t, nsfloat oddIntencityData);
 
 		NesoraSynthesizeFormant SynthesizeFormant();
 

@@ -48,6 +48,18 @@ namespace nesora {
 		nasal = nasalDatas;
 	}
 
+	void NesoraSynthesizeVector::SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys = intencityDatas;
+	}
+
+	void NesoraSynthesizeVector::SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas) {
+		evenIntencity = evenIntencityDatas;
+	}
+
+	void NesoraSynthesizeVector::SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas) {
+		oddIntencity = oddIntencityDatas;
+	}
+
 
 	void NesoraSynthesizeVector::AddVowelVectors(NesoraTimeVariable<NesoraSynthesizeVowelVector> vowelVectorDatas) {
 		vowelVector.insert(vowelVectorDatas);
@@ -67,6 +79,18 @@ namespace nesora {
 
 	void NesoraSynthesizeVector::AddNasal(NesoraTimeVariable<nsfloat> nasalDatas) {
 		nasal.insert(nasalDatas);
+	}
+
+	void NesoraSynthesizeVector::AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys.insert(intencityDatas);
+	}
+
+	void NesoraSynthesizeVector::AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas) {
+		evenIntencity.insert(evenIntencityDatas);
+	}
+
+	void NesoraSynthesizeVector::AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas) {
+		oddIntencity.insert(oddIntencityDatas);
 	}
 
 
@@ -90,6 +114,18 @@ namespace nesora {
 		nasal.insert(t, nasalDatas);
 	}
 
+	void NesoraSynthesizeVector::AddIntencity(nsfloat t, std::vector<nsfloat> intencityData) {
+		intencitys.insert(t, intencityData);
+	}
+
+	void NesoraSynthesizeVector::AddEvenIntencity(nsfloat t, nsfloat evenIntencityData) {
+		evenIntencity.insert(t, evenIntencityData);
+	}
+
+	void NesoraSynthesizeVector::AddOddIntencity(nsfloat t, nsfloat oddIntencityData) {
+		oddIntencity.insert(t, oddIntencityData);
+	}
+
 
 	NesoraSynthesizeFormant NesoraSynthesizeVector::SynthesizeFormant() {
 		outputFormant.SetFrequencys(freq);
@@ -110,6 +146,10 @@ namespace nesora {
 			outputFormant.AddFormant(vv.time, formant);
 		}
 
+		outputFormant.SetIntencitys(intencitys);
+		outputFormant.SetEvenIntencitys(evenIntencity);
+		outputFormant.SetOddIntencitys(oddIntencity);
+
 		return outputFormant;
 	}
 
@@ -120,6 +160,9 @@ namespace nesora {
 		vol.push_back(invec.vol, backtime);
 		fric.push_back(invec.fric, backtime);
 		nasal.push_back(invec.nasal, backtime);
+		intencitys.push_back(invec.intencitys, backtime);
+		evenIntencity.push_back(invec.evenIntencity, backtime);
+		oddIntencity.push_back(invec.oddIntencity, backtime);
 		std::cout << vowelVector.GetMaxTime() << std::endl;
 	}
 
@@ -189,6 +232,45 @@ namespace nesora {
 
 
 
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator*(const nsfloat&t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (auto& a : out.buffer)
+			a *= t;
+		return out;
+	}
+
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator/(const nsfloat& t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (auto& a : out.buffer)
+			a /= t;
+		return out;
+	}
+
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator+(const NesoraSynthesizeTimeVector& t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (size_t i = 0;i < std::max(out.buffer.size(), t.buffer.size());i++)
+			out.buffer[i] += t.buffer[i];
+		return out;
+	}
+
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator-(const NesoraSynthesizeTimeVector& t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (size_t i = 0;i < std::max(out.buffer.size(), t.buffer.size());i++)
+			out.buffer[i] -= t.buffer[i];
+		return out;
+	}
+
+	const bool NesoraSynthesizeTimeVector::operator==(const NesoraSynthesizeTimeVector& t) const {
+		for (size_t i = 0;i < std::max((*this).buffer.size(), t.buffer.size());i++)
+			if ((*this).buffer[i] != t.buffer[i])return false;
+		return true;
+	}
+
+	const bool NesoraSynthesizeTimeVector::operator!=(const NesoraSynthesizeTimeVector& t) const {
+		for (size_t i = 0;i < std::max((*this).buffer.size(), t.buffer.size());i++)
+			if ((*this).buffer[i] != t.buffer[i])return true;
+		return false;
+	}
 
 
 
@@ -229,6 +311,18 @@ namespace nesora {
 		nasal = nasalDatas;
 	}
 
+	void NesoraSynthesizeFormant::SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys = intencityDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas) {
+		evenIntencity = evenIntencityDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas) {
+		oddIntencity = oddIntencityDatas;
+	}
+
 
 	void NesoraSynthesizeFormant::AddFormant(NesoraTimeVariable<NesoraSynthesizeFormantData> formantDatas) {
 		formants.insert(formantDatas);
@@ -248,6 +342,18 @@ namespace nesora {
 
 	void NesoraSynthesizeFormant::AddNasal(NesoraTimeVariable<nsfloat> nasalDatas) {
 		nasal.insert(nasalDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys.insert(intencityDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas) {
+		evenIntencity.insert(evenIntencityDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas) {
+		oddIntencity.insert(oddIntencityDatas);
 	}
 
 
@@ -271,6 +377,18 @@ namespace nesora {
 		nasal.insert(t, nasalDatas);
 	}
 
+	void NesoraSynthesizeFormant::AddIntencity(nsfloat t, std::vector<nsfloat> intencityData) {
+		intencitys.insert(t, intencityData);
+	}
+
+	void NesoraSynthesizeFormant::AddEvenIntencity(nsfloat t, nsfloat evenIntencityData) {
+		evenIntencity.insert(t, evenIntencityData);
+	}
+
+	void NesoraSynthesizeFormant::AddOddIntencity(nsfloat t, nsfloat oddIntencityData) {
+		oddIntencity.insert(t, oddIntencityData);
+	}
+
 
 	std::vector<nsfloat> NesoraSynthesizeFormant::MakeVoiceWave(const nsint& samplingFrequency) {
 		const nsfloat samplingFrequency_inv = (nsfloat)1 / (nsfloat)samplingFrequency;
@@ -284,6 +402,11 @@ namespace nesora {
 		vol.StartSequentialOrder();
 		fric.StartSequentialOrder();
 
+		intencitys.StartSequentialOrder();
+		evenIntencity.StartSequentialOrder();
+		oddIntencity.StartSequentialOrder();
+		harmonicsTilt.StartSequentialOrder();
+
 		std::vector<NesoraBandpassFilter> bpfilter;
 		bpfilter.resize(formantNum);
 		for (auto& b : bpfilter)b.SetSamplingFreq(samplingFrequency);
@@ -295,6 +418,11 @@ namespace nesora {
 			nsfloat v = vol.SequentialOrder();
 			nsfloat fct = fric.SequentialOrder();
 			nsfloat f = freq.SequentialOrder();
+
+			std::vector<nsfloat> ints = intencitys.SequentialOrder();
+			nsfloat eveni = evenIntencity.SequentialOrder();
+			nsfloat oddi = oddIntencity.SequentialOrder();
+			nsfloat htilt = harmonicsTilt.SequentialOrder();
 
 			if (v == 0)
 				out[i] = 0;
@@ -308,7 +436,9 @@ namespace nesora {
 							const nsfloat x_minus_f_per_w = ((x * f) - formant.buffer[j].f) / formant.buffer[j].w;
 							fx += formant.buffer[j].h * std::exp(-x_minus_f_per_w * x_minus_f_per_w);
 						}
-						voicedOut += std::pow(10, (nsfloat)9 * (fx - (nsfloat)1) * (nsfloat)0.5) * std::sin(PI2 * (nsfloat)omega[x]);
+						voicedOut += std::pow(10, (nsfloat)9 * (fx - (nsfloat)1) * (nsfloat)0.5) * std::sin(PI2 * (nsfloat)omega[x]) * (((int)x % 2) == 0 ? eveni : oddi);
+						if (x < ints.size())
+							voicedOut *= ints[x];
 					}
 				}
 

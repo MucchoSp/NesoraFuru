@@ -109,6 +109,19 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
     data.matchVoiceF0 = match;
     data.fricative = json.at("fricative").get<double>();
 
+    if (json.contains("harmonics")) {
+        data.harmonicsIntencitys = json.at("harmonics").at("intencitys").get<std::vector<double>>();
+        data.evenIntencity = json.at("harmonics").at("evenIntencity").get<double>();
+        data.oddIntencity = json.at("harmonics").at("oddIntencity").get<double>();
+        data.harmonicsTilt = json.at("harmonics").at("tilt").get<double>();
+    }
+    else {
+        data.harmonicsIntencitys = {};
+        data.evenIntencity = 1.0;
+        data.oddIntencity = 1.0;
+        data.harmonicsTilt = 1.0;
+    }
+
     std::array<std::string, 8> vowel_list = { "u","i","A","a","m","m","n","n" };
     for (int i = 0;i < vowel_list.size();i++) {
         const size_t formantNum = json.at("formants").at(vowel_list[i]).size();
@@ -300,7 +313,9 @@ static void AdjustPitch(std::vector<double>& curve, const NesoraFuruVoiceData& v
 NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyData r) {
     NesoraSynthesizeVector svec;
     svec.SetVoice(data.voice);
-
+    svec.AddIntencity(0, data.harmonicsIntencitys);
+    svec.AddEvenIntencity(0, data.evenIntencity);
+    svec.AddOddIntencity(0, data.oddIntencity);
 
     AdjustPitch(r.f0, data);
     svec.AddFrequency(0, data.f0);

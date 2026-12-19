@@ -1,6 +1,10 @@
 {
   "name": "Nesora Furu",
   "version": "0-4-3.0",
+  "parent": "むーちょsp",
+  "parentNesora": "",
+  "description": "音諳ふるです。",
+  "ID": "2cbc153c139f4155ae976280025712ca",
   "f0": 261.63,
   "matchVoiceF0": true,
   "intonationScale": 0.6,

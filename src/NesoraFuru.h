@@ -180,7 +180,7 @@ namespace nesora {
 
 	struct NesoraFuruVoiceData {
 		NesoraFuruVoiceData()
-			: name{}, version{}, voice{}, constants{}, f0(0.0)
+			: name{}, version{}, voice{}, constants{}, f0(0.0), harmonicsIntencitys{}
 		{
 		}
 
@@ -192,6 +192,11 @@ namespace nesora {
 		double intonationScale = 1.0;
 		bool matchVoiceF0 = false;
 		double fricative;
+
+		std::vector<double> harmonicsIntencitys;
+		double evenIntencity;
+		double oddIntencity;
+		double harmonicsTilt;
 	};
 
 	// 声

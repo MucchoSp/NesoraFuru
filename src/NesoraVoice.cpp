@@ -110,38 +110,115 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
     data.fricative = json.at("fricative").get<double>();
 
     if (json.contains("harmonics")) {
-        data.harmonicsIntencitys = json.at("harmonics").at("intencitys").get<std::vector<double>>();
-        data.evenIntencity = json.at("harmonics").at("evenIntencity").get<double>();
-        data.oddIntencity = json.at("harmonics").at("oddIntencity").get<double>();
-        data.harmonicsTilt = json.at("harmonics").at("tilt").get<double>();
+        if (json.at("harmonics").contains("intensitys")) {
+            data.harmonicsIntensitys = json.at("harmonics").at("intensitys").get<std::vector<double>>();
+        }
+        else {
+            data.harmonicsIntensitys = {};
+        }
+        if (json.at("harmonics").contains("evenIntensity")) {
+            data.evenIntensity = json.at("harmonics").at("evenIntensity").get<double>();
+        }
+        else {
+            data.evenIntensity = 1.0;
+        }
+        if (json.at("harmonics").contains("oddIntensity")) {
+            data.oddIntensity = json.at("harmonics").at("oddIntensity").get<double>();
+        }
+        else {
+            data.oddIntensity = 1.0;
+        }
+        if (json.at("harmonics").contains("tilt")) {
+            data.harmonicsTilt = json.at("harmonics").at("tilt").get<double>();
+        }
+        else {
+            data.harmonicsTilt = 1.0;
+        }
     }
     else {
-        data.harmonicsIntencitys = {};
-        data.evenIntencity = 1.0;
-        data.oddIntencity = 1.0;
+        data.harmonicsIntensitys = {};
+        data.evenIntensity = 1.0;
+        data.oddIntensity = 1.0;
         data.harmonicsTilt = 1.0;
     }
 
     if (json.contains("phonation")) {
+        if (json.at("phonation").contains("jitter")) {
         data.jitter = json.at("phonation").at("jitter").get<double>();
-        data.simmer = json.at("phonation").at("simmer").get<double>();
+        }
+        else {
+            data.jitter = 0.0;
+        }
+        if (json.at("phonation").contains("shimmer")) {
+        data.shimmer = json.at("phonation").at("shimmer").get<double>();
+        }
+        else {
+            data.shimmer = 0.0;
+        }
+        if (json.at("phonation").contains("alternation")) {
         data.alternation = json.at("phonation").at("alternation").get<double>();
-        data.creakProsobability = json.at("phonation").at("creakProsobability").get<double>();
-        data.creakIntencity = json.at("phonation").at("creakIntencity").get<double>();
+        }
+        else {
+            data.alternation = 1.0;
+        }
+        if (json.at("phonation").contains("creakProbability")) {
+        data.creakProbability = json.at("phonation").at("creakProbability").get<double>();
+        }
+        else {
+            data.creakProbability = 0.0;
+        }
+        if (json.at("phonation").contains("creakIntensity")) {
+        data.creakIntensity = json.at("phonation").at("creakIntensity").get<double>();
+        }
+        else {
+            data.creakIntensity = 1.0;
+        }
     }
     else {
         data.jitter = 0.0;
-        data.simmer = 0.0;
-        data.alternation = 0.0;
-        data.creakProsobability = 0.0;
-        data.creakIntencity = 1.0;
+        data.shimmer = 0.0;
+        data.alternation = 1.0;
+        data.creakProbability = 0.0;
+        data.creakIntensity = 1.0;
     }
 
     if (json.contains("fricativeResponse")) {
-        data.fricativeLowpassHz = json.at("fricativeResponse").at("lowpass").at("hz").get<double>();
-        data.fricativeLowpassQ = json.at("fricativeResponse").at("lowpass").at("q").get<double>();
-        data.fricativeHighpassHz = json.at("fricativeResponse").at("highPass").at("hz").get<double>();
-        data.fricativeHighpassQ = json.at("fricativeResponse").at("highPass").at("q").get<double>();
+        if (json.at("fricativeResponse").contains("lowpass")) {
+            if (json.at("fricativeResponse").at("lowpass").contains("hz")) {
+                data.fricativeLowpassHz = json.at("fricativeResponse").at("lowpass").at("hz").get<double>();
+            }
+            else {
+                data.fricativeLowpassHz = 1000.0;
+            }
+            if (json.at("fricativeResponse").at("lowpass").contains("q")) {
+                data.fricativeLowpassQ = json.at("fricativeResponse").at("lowpass").at("q").get<double>();
+            }
+            else {
+                data.fricativeLowpassQ = 0.0;
+            }
+        }
+        else {
+            data.fricativeLowpassHz = 1000.0;
+            data.fricativeLowpassQ = 0.0;
+        }
+        if (json.at("fricativeResponse").contains("highPass")) {
+            if (json.at("fricativeResponse").at("highPass").contains("hz")) {
+                data.fricativeHighpassHz = json.at("fricativeResponse").at("highPass").at("hz").get<double>();
+            }
+            else {
+                data.fricativeHighpassHz = 1000.0;
+            }
+            if (json.at("fricativeResponse").at("highPass").contains("q")) {
+                data.fricativeHighpassQ = json.at("fricativeResponse").at("highPass").at("q").get<double>();
+            }
+            else {
+                data.fricativeHighpassQ = 0.0;
+            }
+        }
+        else {
+            data.fricativeHighpassHz = 1000.0;
+            data.fricativeHighpassQ = 0.0;
+        }
     }
     else {
         data.fricativeLowpassHz = 1000.0;
@@ -164,7 +241,7 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
         data.voice.vowelFormantCube[i].buffer.resize(formantNum);
         for (size_t j = 0;j < formantNum;j++) {
             data.voice.vowelFormantCube[i].buffer[j].f = json.at("formants").at(vowel_list[i])[j].at("frequency").get<double>();
-            data.voice.vowelFormantCube[i].buffer[j].h = json.at("formants").at(vowel_list[i])[j].at("intencity").get<double>();
+            data.voice.vowelFormantCube[i].buffer[j].h = json.at("formants").at(vowel_list[i])[j].at("intensity").get<double>();
             data.voice.vowelFormantCube[i].buffer[j].w = json.at("formants").at(vowel_list[i])[j].at("width").get<double>();
         }
     }
@@ -349,19 +426,19 @@ static void AdjustPitch(std::vector<double>& curve, const NesoraFuruVoiceData& v
 NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyData r) {
     NesoraSynthesizeVector svec;
     svec.SetVoice(data.voice);
-    svec.AddIntencity(0, data.harmonicsIntencitys);
-    svec.AddEvenIntencity(0, data.evenIntencity);
-    svec.AddOddIntencity(0, data.oddIntencity);
+    svec.AddIntensity(0, data.harmonicsIntensitys);
+    svec.AddEvenIntensity(0, data.evenIntensity);
+    svec.AddOddIntensity(0, data.oddIntensity);
     svec.AddHarmonicsTilt(0, data.harmonicsTilt);
     svec.AddFricativeLowpassHz(0, data.fricativeLowpassHz);
     svec.AddFricativeLowpassQ(0, data.fricativeLowpassQ);
     svec.AddFricativeHighpassHz(0, data.fricativeHighpassHz);
     svec.AddFricativeHighpassQ(0, data.fricativeHighpassQ);
     svec.AddJitter(0, data.jitter);
-    svec.AddSimmer(0, data.simmer);
+    svec.AddShimmer(0, data.shimmer);
     svec.AddAlternation(0, data.alternation);
-    svec.AddCreakProsobability(0, data.creakProsobability);
-    svec.AddCreakIntencity(0, data.creakIntencity);
+    svec.AddCreakProbability(0, data.creakProbability);
+    svec.AddCreakIntensity(0, data.creakIntensity);
 
     AdjustPitch(r.f0, data);
     svec.AddFrequency(0, data.f0);

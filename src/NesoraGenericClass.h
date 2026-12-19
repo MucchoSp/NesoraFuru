@@ -325,6 +325,7 @@ namespace nesora {
 		// float samplerate … サンプリング周波数
 		// float freq … カットオフ周波数
 		// float q    … フィルタのQ値
+		nsfloat samplerate = (nsfloat)44100;
 		nsfloat samplerate_inv = (nsfloat)1 / (nsfloat)44100;
 		nsfloat omega = 0.0f;
 		nsfloat alpha = 0.0f;
@@ -350,6 +351,7 @@ namespace nesora {
 
 		void SetSamplingFreq(nsfloat smpl) {
 			samplerate_inv = (nsfloat)1 / smpl;
+			samplerate = smpl;
 		}
 
 		void SetParameter(nsfloat freq, nsfloat q) {
@@ -358,6 +360,15 @@ namespace nesora {
 				a1 = 0.0;
 				a2 = 0.0;
 				b0 = 1.0;
+				b1 = 0.0;
+				b2 = 0.0;
+				return;
+			}
+			if (freq >= samplerate / 2.0) {
+				a0 = 1.0;
+				a1 = 0.0;
+				a2 = 0.0;
+				b0 = 0.0;
 				b1 = 0.0;
 				b2 = 0.0;
 				return;
@@ -396,6 +407,7 @@ namespace nesora {
 		// float samplerate … サンプリング周波数
 		// float freq … カットオフ周波数
 		// float q    … フィルタのQ値
+		nsfloat samplerate = (nsfloat)44100;
 		nsfloat samplerate_inv = (nsfloat)1 / (nsfloat)44100;
 		nsfloat omega = 0.0f;
 		nsfloat alpha = 0.0f;
@@ -421,10 +433,11 @@ namespace nesora {
 
 		void SetSamplingFreq(nsfloat smpl) {
 			samplerate_inv = (nsfloat)1 / smpl;
+			samplerate = smpl;
 		}
 
 		void SetParameter(nsfloat freq, nsfloat q) {
-			if (q == 0) {
+			if (q == 0 or freq >= samplerate / 2.0) {
 				a0 = 1.0;
 				a1 = 0.0;
 				a2 = 0.0;
@@ -433,6 +446,7 @@ namespace nesora {
 				b2 = 0.0;
 				return;
 			}
+
 			omega = 2.0f * 3.14159265f * freq * samplerate_inv;
 			alpha = sin(omega) / (2.0f * q);
 

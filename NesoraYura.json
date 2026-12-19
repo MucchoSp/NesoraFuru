@@ -11,9 +11,9 @@
   "fricative": 0.5,
 
   "harmonics": {
-    "intencitys": [ 1.0, 1.0 ],
-    "evenIntencity": 1.0,
-    "oddIntencity": 1.0,
+    "intensitys": [ 1.0, 1.0 ],
+    "evenIntensity": 1.0,
+    "oddIntensity": 1.0,
     "tilt": 1.0
   },
 
@@ -32,252 +32,252 @@
     "A": [
       {
         "frequency": 1300,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 4280,
-        "intencity": 0.908,
+        "intensity": 0.908,
         "width": 1300
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "a": [
       {
         "frequency": 1300,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 4180,
-        "intencity": 0.935,
+        "intensity": 0.935,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "u": [
       {
         "frequency": 600,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 4280,
-        "intencity": 0.813,
+        "intensity": 0.813,
         "width": 1300
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "i": [
       {
         "frequency": 600,
-        "intencity": 0.935,
+        "intensity": 0.935,
         "width": 1300
       },
       {
         "frequency": 4180,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "n": [
       {
         "frequency": 600,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 3080,
-        "intencity": 0.0,
+        "intensity": 0.0,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "m": [
       {
         "frequency": 950,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 3080,
-        "intencity": 0.0,
+        "intensity": 0.0,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ]
@@ -1007,9 +1007,9 @@
 
   "phonation": {
     "jitter": 0.0,
-    "simmer": 0.0,
+    "shimmer": 0.0,
     "alternation": 1.0,
-    "creakProsobability": 0.0,
-    "creakIntencity": 0.0
+    "creakProbability": 0.0,
+    "creakIntensity": 0.0
   }
 }

@@ -64,6 +64,22 @@ namespace nesora {
 		harmonicsTilt = harmonicsTiltDatas;
 	}
 
+	void NesoraSynthesizeVector::SetFricativeLowpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeVector::SetFricativeLowpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassQ = valueDatas;
+	}
+
+	void NesoraSynthesizeVector::SetFricativeHighpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeVector::SetFricativeHighpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassQ = valueDatas;
+	}
+
 	void NesoraSynthesizeVector::SetJitter(NesoraTimeArray<nsfloat> jitterDatas) {
 		jitter = jitterDatas;
 	}
@@ -119,6 +135,22 @@ namespace nesora {
 
 	void NesoraSynthesizeVector::AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas) {
 		harmonicsTilt.insert(harmonicsTiltDatas);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeLowpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeLowpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassQ.insert(valueData);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassQ.insert(valueData);
 	}
 
 	void NesoraSynthesizeVector::AddJitter(NesoraTimeVariable<nsfloat> jitterDatas) {
@@ -178,6 +210,22 @@ namespace nesora {
 		harmonicsTilt.insert(t, harmonicsTiltData);
 	}
 
+	void NesoraSynthesizeVector::AddFricativeLowpassHz(nsfloat t, nsfloat value) {
+		fricativeLowpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeLowpassQ(nsfloat t, nsfloat value) {
+		fricativeLowpassQ.insert(t, value);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassHz(nsfloat t, nsfloat value) {
+		fricativeHighpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassQ(nsfloat t, nsfloat value) {
+		fricativeHighpassQ.insert(t, value);
+	}
+
 	void NesoraSynthesizeVector::AddJitter(nsfloat t, nsfloat jitterData) {
 		jitter.insert(t, jitterData);
 	}
@@ -222,6 +270,10 @@ namespace nesora {
 		outputFormant.SetEvenIntencitys(evenIntencity);
 		outputFormant.SetOddIntencitys(oddIntencity);
 		outputFormant.SetHarmonicsTilt(harmonicsTilt);
+		outputFormant.SetFricativeLowpassHz(fricativeLowpassHz);
+		outputFormant.SetFricativeLowpassQ(fricativeLowpassQ);
+		outputFormant.SetFricativeHighpassHz(fricativeHighpassHz);
+		outputFormant.SetFricativeHighpassQ(fricativeHighpassQ);
 		outputFormant.SetJitter(jitter);
 		outputFormant.SetSimmer(simmer);
 		outputFormant.SetAlternation(alternation);
@@ -242,6 +294,10 @@ namespace nesora {
 		evenIntencity.push_back(invec.evenIntencity, backtime);
 		oddIntencity.push_back(invec.oddIntencity, backtime);
 		harmonicsTilt.push_back(invec.harmonicsTilt, backtime);
+		fricativeLowpassHz.push_back(invec.fricativeLowpassHz, backtime);
+		fricativeLowpassQ.push_back(invec.fricativeLowpassQ, backtime);
+		fricativeHighpassHz.push_back(invec.fricativeHighpassHz, backtime);
+		fricativeHighpassQ.push_back(invec.fricativeHighpassQ, backtime);
 		jitter.push_back(invec.jitter, backtime);
 		simmer.push_back(invec.simmer, backtime);
 		alternation.push_back(invec.alternation, backtime);
@@ -411,6 +467,22 @@ namespace nesora {
 		harmonicsTilt = harmonicsTiltDatas;
 	}
 
+	void NesoraSynthesizeFormant::SetFricativeLowpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetFricativeLowpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassQ = valueDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetFricativeHighpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetFricativeHighpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassQ = valueDatas;
+	}
+
 	void NesoraSynthesizeFormant::SetJitter(NesoraTimeArray<nsfloat> jitterDatas) {
 		jitter = jitterDatas;
 	}
@@ -466,6 +538,22 @@ namespace nesora {
 
 	void NesoraSynthesizeFormant::AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas) {
 		harmonicsTilt.insert(harmonicsTiltDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeLowpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeLowpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassQ.insert(valueData);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassQ.insert(valueData);
 	}
 
 	void NesoraSynthesizeFormant::AddJitter(NesoraTimeVariable<nsfloat> jitterDatas) {
@@ -525,6 +613,22 @@ namespace nesora {
 		harmonicsTilt.insert(t, harmonicsTiltData);
 	}
 
+	void NesoraSynthesizeFormant::AddFricativeLowpassHz(nsfloat t, nsfloat value) {
+		fricativeLowpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeLowpassQ(nsfloat t, nsfloat value) {
+		fricativeLowpassQ.insert(t, value);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassHz(nsfloat t, nsfloat value) {
+		fricativeHighpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassQ(nsfloat t, nsfloat value) {
+		fricativeHighpassQ.insert(t, value);
+	}
+
 	void NesoraSynthesizeFormant::AddJitter(nsfloat t, nsfloat jitterData) {
 		jitter.insert(t, jitterData);
 	}
@@ -563,6 +667,11 @@ namespace nesora {
 		oddIntencity.StartSequentialOrder();
 		harmonicsTilt.StartSequentialOrder();
 
+		fricativeLowpassHz.StartSequentialOrder();
+		fricativeLowpassQ.StartSequentialOrder();
+		fricativeHighpassHz.StartSequentialOrder();
+		fricativeHighpassQ.StartSequentialOrder();
+
 		jitter.StartSequentialOrder();
 		simmer.StartSequentialOrder();
 		alternation.StartSequentialOrder();
@@ -572,6 +681,10 @@ namespace nesora {
 		std::vector<NesoraBandpassFilter> bpfilter;
 		bpfilter.resize(formantNum);
 		for (auto& b : bpfilter)b.SetSamplingFreq(samplingFrequency);
+		NesoraLowpassFilter fricativeLowpassFilter;
+		NesoraHighpassFilter fricativeHighpassFilter;
+		fricativeLowpassFilter.SetSamplingFreq(samplingFrequency);
+		fricativeHighpassFilter.SetSamplingFreq(samplingFrequency);
 
 		std::vector<double> omega(maxFrequency / 100);
 		double num = 0;
@@ -582,6 +695,13 @@ namespace nesora {
 			nsfloat v = vol.SequentialOrder();
 			nsfloat fct = fric.SequentialOrder();
 			nsfloat f = freq.SequentialOrder() + nowjitter;
+
+			nsfloat lowpassHz = fricativeLowpassHz.SequentialOrder();
+			nsfloat lowpassQ = fricativeLowpassQ.SequentialOrder();
+			nsfloat highpassHz = fricativeHighpassHz.SequentialOrder();
+			nsfloat highpassQ = fricativeHighpassQ.SequentialOrder();
+			fricativeLowpassFilter.SetParameter(lowpassHz, lowpassQ);
+			fricativeHighpassFilter.SetParameter(highpassHz, highpassQ);
 
 			std::vector<nsfloat> ints = intencitys.SequentialOrder();
 			nsfloat eveni = evenIntencity.SequentialOrder();
@@ -618,6 +738,7 @@ namespace nesora {
 						bpfilter[j].SetParameter(formant.buffer[j].f, formant.buffer[j].w / (formant.buffer[j].f * 4));
 						fricativeOut += bpfilter[j].Filter(whiteNoise) * formant.buffer[j].h;
 					}
+					fricativeOut = fricativeHighpassFilter.Filter(fricativeLowpassFilter.Filter(fricativeOut));
 				}
 				out[i] = (voicedOut * (1 - fct) + fricativeOut * fct) * (v * nowsimmer);
 			}

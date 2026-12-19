@@ -108,6 +108,11 @@ namespace nesora {
 		NesoraTimeArray<nsfloat> oddIntencity;	//奇数番目の倍音の大きさ
 		NesoraTimeArray<nsfloat> harmonicsTilt;	//倍音の傾斜
 
+		NesoraTimeArray<nsfloat> fricativeLowpassHz;	//摩擦音のローパスフィルターのカットオフ周波数
+		NesoraTimeArray<nsfloat> fricativeLowpassQ;		//摩擦音のローパスフィルターのQ値
+		NesoraTimeArray<nsfloat> fricativeHighpassHz;	//摩擦音のハイパスフィルターのカットオフ周波数
+		NesoraTimeArray<nsfloat> fricativeHighpassQ;	//摩擦音のハイパスフィルターのQ値
+
 		NesoraTimeArray<nsfloat> jitter;	//周期のばらつき
 		NesoraTimeArray<nsfloat> simmer;	//周期ごとの音量変化
 		NesoraTimeArray<nsfloat> alternation;	//一周期ごとの強弱
@@ -127,6 +132,10 @@ namespace nesora {
 		void SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas);
 		void SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas);
 		void SetHarmonicsTilt(NesoraTimeArray<nsfloat> harmonicsTiltDatas);
+		void SetFricativeLowpassHz(NesoraTimeArray<nsfloat> valueDatas);
+		void SetFricativeLowpassQ(NesoraTimeArray<nsfloat> valueDatas);
+		void SetFricativeHighpassHz(NesoraTimeArray<nsfloat> valueDatas);
+		void SetFricativeHighpassQ(NesoraTimeArray<nsfloat> valueDatas);
 		void SetJitter(NesoraTimeArray<nsfloat> jitterDatas);
 		void SetSimmer(NesoraTimeArray<nsfloat> simmerDatas);
 		void SetAlternation(NesoraTimeArray<nsfloat> alternationDatas);
@@ -142,6 +151,10 @@ namespace nesora {
 		void AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas);
 		void AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas);
 		void AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas);
+		void AddFricativeLowpassHz(NesoraTimeVariable<nsfloat> valueData);
+		void AddFricativeLowpassQ(NesoraTimeVariable<nsfloat> valueData);
+		void AddFricativeHighpassHz(NesoraTimeVariable<nsfloat> valueData);
+		void AddFricativeHighpassQ(NesoraTimeVariable<nsfloat> valueData);
 		void AddJitter(NesoraTimeVariable<nsfloat> jitterDatas);
 		void AddSimmer(NesoraTimeVariable<nsfloat> simmerDatas);
 		void AddAlternation(NesoraTimeVariable<nsfloat> alternationDatas);
@@ -157,6 +170,10 @@ namespace nesora {
 		void AddEvenIntencity(nsfloat t, nsfloat evenIntencityData);
 		void AddOddIntencity(nsfloat t, nsfloat oddIntencityData);
 		void AddHarmonicsTilt(nsfloat t, nsfloat harmonicsTiltData);
+		void AddFricativeLowpassHz(nsfloat t, nsfloat value);
+		void AddFricativeLowpassQ(nsfloat t, nsfloat value);
+		void AddFricativeHighpassHz(nsfloat t, nsfloat value);
+		void AddFricativeHighpassQ(nsfloat t, nsfloat value);
 		void AddJitter(nsfloat t, nsfloat jitterData);
 		void AddSimmer(nsfloat t, nsfloat simmerData);
 		void AddAlternation(nsfloat t, nsfloat alternationData);
@@ -237,6 +254,10 @@ namespace nesora {
 		NesoraTimeArray<nsfloat> evenIntencity;	//偶数番目の倍音の大きさ
 		NesoraTimeArray<nsfloat> oddIntencity;	//奇数番目の倍音の大きさ
 		NesoraTimeArray<nsfloat> harmonicsTilt;	//倍音の傾斜
+		NesoraTimeArray<nsfloat> fricativeLowpassHz;	//摩擦音のローパスフィルターのカットオフ周波数
+		NesoraTimeArray<nsfloat> fricativeLowpassQ;	//摩擦音のローパスフィルターのQ値
+		NesoraTimeArray<nsfloat> fricativeHighpassHz;	//摩擦音のハイパスフィルターのカットオフ周波数
+		NesoraTimeArray<nsfloat> fricativeHighpassQ;	//摩擦音のハイパスフィルターのQ値
 		NesoraTimeArray<nsfloat> jitter;	//周期のばらつき
 		NesoraTimeArray<nsfloat> simmer;	//周期ごとの音量変化
 		NesoraTimeArray<nsfloat> alternation;	//一周期ごとの強弱
@@ -261,6 +282,10 @@ namespace nesora {
 		void SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas);
 		void SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas);
 		void SetHarmonicsTilt(NesoraTimeArray<nsfloat> harmonicsTiltDatas);
+		void SetFricativeLowpassHz(NesoraTimeArray<nsfloat> valueDatas);
+		void SetFricativeLowpassQ(NesoraTimeArray<nsfloat> valueDatas);
+		void SetFricativeHighpassHz(NesoraTimeArray<nsfloat> valueDatas);
+		void SetFricativeHighpassQ(NesoraTimeArray<nsfloat> valueDatas);
 		void SetJitter(NesoraTimeArray<nsfloat> jitterDatas);
 		void SetSimmer(NesoraTimeArray<nsfloat> simmerDatas);
 		void SetAlternation(NesoraTimeArray<nsfloat> alternationDatas);
@@ -276,6 +301,10 @@ namespace nesora {
 		void AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas);
 		void AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas);
 		void AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas);
+		void AddFricativeLowpassHz(NesoraTimeVariable<nsfloat> valueData);
+		void AddFricativeLowpassQ(NesoraTimeVariable<nsfloat> valueData);
+		void AddFricativeHighpassHz(NesoraTimeVariable<nsfloat> valueData);
+		void AddFricativeHighpassQ(NesoraTimeVariable<nsfloat> valueData);
 		void AddJitter(NesoraTimeVariable<nsfloat> jitterDatas);
 		void AddSimmer(NesoraTimeVariable<nsfloat> simmerDatas);
 		void AddAlternation(NesoraTimeVariable<nsfloat> alternationDatas);
@@ -291,6 +320,10 @@ namespace nesora {
 		void AddEvenIntencity(nsfloat t, nsfloat evenIntencityData);
 		void AddOddIntencity(nsfloat t, nsfloat oddIntencityData);
 		void AddHarmonicsTilt(nsfloat t, nsfloat harmonicsTiltData);
+		void AddFricativeLowpassHz(nsfloat t, nsfloat value);
+		void AddFricativeLowpassQ(nsfloat t, nsfloat value);
+		void AddFricativeHighpassHz(nsfloat t, nsfloat value);
+		void AddFricativeHighpassQ(nsfloat t, nsfloat value);
 		void AddJitter(nsfloat t, nsfloat jitterData);
 		void AddSimmer(nsfloat t, nsfloat simmerData);
 		void AddAlternation(nsfloat t, nsfloat alternationData);

@@ -137,6 +137,27 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
         data.creakIntencity = 1.0;
     }
 
+    if (json.contains("fricativeResponse")) {
+        data.fricativeLowpassHz = json.at("fricativeResponse").at("lowpass").at("hz").get<double>();
+        data.fricativeLowpassQ = json.at("fricativeResponse").at("lowpass").at("q").get<double>();
+        data.fricativeHighpassHz = json.at("fricativeResponse").at("highPass").at("hz").get<double>();
+        data.fricativeHighpassQ = json.at("fricativeResponse").at("highPass").at("q").get<double>();
+    }
+    else {
+        data.fricativeLowpassHz = 1000.0;
+        data.fricativeLowpassQ = 0.0;
+        data.fricativeHighpassHz = 1000.0;
+        data.fricativeHighpassQ = 0.0;
+    }
+    if (!std::isfinite(data.fricativeLowpassHz) || data.fricativeLowpassHz <= 0.0)
+        throw std::invalid_argument("fricativeResponse.lowpass.hzには正の周波数を指定してね");
+    if (!std::isfinite(data.fricativeLowpassQ) || data.fricativeLowpassQ < 0.0)
+        throw std::invalid_argument("fricativeResponse.lowpass.qには0以上を指定してね");
+    if (!std::isfinite(data.fricativeHighpassHz) || data.fricativeHighpassHz <= 0.0)
+        throw std::invalid_argument("fricativeResponse.highPass.hzには正の周波数を指定してね");
+    if (!std::isfinite(data.fricativeHighpassQ) || data.fricativeHighpassQ < 0.0)
+        throw std::invalid_argument("fricativeResponse.highPass.qには0以上を指定してね");
+
     std::array<std::string, 8> vowel_list = { "u","i","A","a","m","m","n","n" };
     for (int i = 0;i < vowel_list.size();i++) {
         const size_t formantNum = json.at("formants").at(vowel_list[i]).size();
@@ -332,6 +353,10 @@ NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyDa
     svec.AddEvenIntencity(0, data.evenIntencity);
     svec.AddOddIntencity(0, data.oddIntencity);
     svec.AddHarmonicsTilt(0, data.harmonicsTilt);
+    svec.AddFricativeLowpassHz(0, data.fricativeLowpassHz);
+    svec.AddFricativeLowpassQ(0, data.fricativeLowpassQ);
+    svec.AddFricativeHighpassHz(0, data.fricativeHighpassHz);
+    svec.AddFricativeHighpassQ(0, data.fricativeHighpassQ);
     svec.AddJitter(0, data.jitter);
     svec.AddSimmer(0, data.simmer);
     svec.AddAlternation(0, data.alternation);

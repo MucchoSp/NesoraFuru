@@ -198,6 +198,11 @@ namespace nesora {
 		double oddIntencity;
 		double harmonicsTilt;
 
+		double fricativeLowpassHz;
+		double fricativeLowpassQ;
+		double fricativeHighpassHz;
+		double fricativeHighpassQ;
+
 		double jitter;
 		double simmer;
 		double alternation;

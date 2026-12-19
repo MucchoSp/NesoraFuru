@@ -317,6 +317,148 @@ namespace nesora {
 
 	};
 
+	//ローパスフィルター
+	class NesoraLowpassFilter {
+	private:
+
+		// それぞれの変数は下記のとおりとする
+		// float samplerate … サンプリング周波数
+		// float freq … カットオフ周波数
+		// float q    … フィルタのQ値
+		nsfloat samplerate_inv = (nsfloat)1 / (nsfloat)44100;
+		nsfloat omega = 0.0f;
+		nsfloat alpha = 0.0f;
+
+		nsfloat a0 = 0.0f;
+		nsfloat a1 = 0.0f;
+		nsfloat a2 = 0.0f;
+		nsfloat b0 = 0.0f;
+		nsfloat b1 = 0.0f;
+		nsfloat b2 = 0.0f;
+
+		// フィルタ計算用のバッファ変数。
+		nsfloat in1 = 0.0f;
+		nsfloat in2 = 0.0f;
+		nsfloat out1 = 0.0f;
+		nsfloat out2 = 0.0f;
+
+	public:
+
+		NesoraLowpassFilter() {
+
+		}
+
+		void SetSamplingFreq(nsfloat smpl) {
+			samplerate_inv = (nsfloat)1 / smpl;
+		}
+
+		void SetParameter(nsfloat freq, nsfloat q) {
+			if (q == 0) {
+				a0 = 1.0;
+				a1 = 0.0;
+				a2 = 0.0;
+				b0 = 1.0;
+				b1 = 0.0;
+				b2 = 0.0;
+				return;
+			}
+			omega = 2.0f * 3.14159265f * freq * samplerate_inv;
+			alpha = sin(omega) / (2.0f * q);
+
+			a0 = 1.0f + alpha;
+			a1 = -2.0f * cos(omega);
+			a2 = 1.0f - alpha;
+			b0 = (1.0f - cos(omega)) / 2.0f;
+			b1 = 1.0f - cos(omega);
+			b2 = (1.0f - cos(omega)) / 2.0f;
+		}
+
+		nsfloat Filter(nsfloat input) {
+			// 入力信号にフィルタを適用し、出力信号として書き出す。
+			nsfloat output = (b0 * input + b1 * in1 + b2 * in2 - a1 * out1 - a2 * out2) / a0;
+
+			in2 = in1;       // 2つ前の入力信号を更新
+			in1 = input;  // 1つ前の入力信号を更新
+
+			out2 = out1;      // 2つ前の出力信号を更新
+			out1 = output; // 1つ前の出力信号を更新
+
+			return output;
+		}
+
+	};
+
+	//ハイパスフィルター
+	class NesoraHighpassFilter {
+	private:
+
+		// それぞれの変数は下記のとおりとする
+		// float samplerate … サンプリング周波数
+		// float freq … カットオフ周波数
+		// float q    … フィルタのQ値
+		nsfloat samplerate_inv = (nsfloat)1 / (nsfloat)44100;
+		nsfloat omega = 0.0f;
+		nsfloat alpha = 0.0f;
+
+		nsfloat a0 = 0.0f;
+		nsfloat a1 = 0.0f;
+		nsfloat a2 = 0.0f;
+		nsfloat b0 = 0.0f;
+		nsfloat b1 = 0.0f;
+		nsfloat b2 = 0.0f;
+
+		// フィルタ計算用のバッファ変数。
+		nsfloat in1 = 0.0f;
+		nsfloat in2 = 0.0f;
+		nsfloat out1 = 0.0f;
+		nsfloat out2 = 0.0f;
+
+	public:
+
+		NesoraHighpassFilter() {
+
+		}
+
+		void SetSamplingFreq(nsfloat smpl) {
+			samplerate_inv = (nsfloat)1 / smpl;
+		}
+
+		void SetParameter(nsfloat freq, nsfloat q) {
+			if (q == 0) {
+				a0 = 1.0;
+				a1 = 0.0;
+				a2 = 0.0;
+				b0 = 1.0;
+				b1 = 0.0;
+				b2 = 0.0;
+				return;
+			}
+			omega = 2.0f * 3.14159265f * freq * samplerate_inv;
+			alpha = sin(omega) / (2.0f * q);
+
+			a0 = 1.0f + alpha;
+			a1 = -2.0f * cos(omega);
+			a2 = 1.0f - alpha;
+			b0 = (1.0f + cos(omega)) / 2.0f;
+			b1 = -(1.0f + cos(omega));
+			b2 = (1.0f + cos(omega)) / 2.0f;
+		}
+
+		nsfloat Filter(nsfloat input) {
+			// 入力信号にフィルタを適用し、出力信号として書き出す。
+			nsfloat output = (b0 * input + b1 * in1 + b2 * in2 - a1 * out1 - a2 * out2) / a0;
+
+			in2 = in1;       // 2つ前の入力信号を更新
+			in1 = input;  // 1つ前の入力信号を更新
+
+			out2 = out1;      // 2つ前の出力信号を更新
+			out1 = output; // 1つ前の出力信号を更新
+
+			return output;
+		}
+
+	};
+
 
 
 

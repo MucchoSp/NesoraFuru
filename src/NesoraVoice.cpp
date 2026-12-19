@@ -109,6 +109,55 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
     data.matchVoiceF0 = match;
     data.fricative = json.at("fricative").get<double>();
 
+    if (json.contains("harmonics")) {
+        data.harmonicsIntencitys = json.at("harmonics").at("intencitys").get<std::vector<double>>();
+        data.evenIntencity = json.at("harmonics").at("evenIntencity").get<double>();
+        data.oddIntencity = json.at("harmonics").at("oddIntencity").get<double>();
+        data.harmonicsTilt = json.at("harmonics").at("tilt").get<double>();
+    }
+    else {
+        data.harmonicsIntencitys = {};
+        data.evenIntencity = 1.0;
+        data.oddIntencity = 1.0;
+        data.harmonicsTilt = 1.0;
+    }
+
+    if (json.contains("phonation")) {
+        data.jitter = json.at("phonation").at("jitter").get<double>();
+        data.simmer = json.at("phonation").at("simmer").get<double>();
+        data.alternation = json.at("phonation").at("alternation").get<double>();
+        data.creakProsobability = json.at("phonation").at("creakProsobability").get<double>();
+        data.creakIntencity = json.at("phonation").at("creakIntencity").get<double>();
+    }
+    else {
+        data.jitter = 0.0;
+        data.simmer = 0.0;
+        data.alternation = 0.0;
+        data.creakProsobability = 0.0;
+        data.creakIntencity = 1.0;
+    }
+
+    if (json.contains("fricativeResponse")) {
+        data.fricativeLowpassHz = json.at("fricativeResponse").at("lowpass").at("hz").get<double>();
+        data.fricativeLowpassQ = json.at("fricativeResponse").at("lowpass").at("q").get<double>();
+        data.fricativeHighpassHz = json.at("fricativeResponse").at("highPass").at("hz").get<double>();
+        data.fricativeHighpassQ = json.at("fricativeResponse").at("highPass").at("q").get<double>();
+    }
+    else {
+        data.fricativeLowpassHz = 1000.0;
+        data.fricativeLowpassQ = 0.0;
+        data.fricativeHighpassHz = 1000.0;
+        data.fricativeHighpassQ = 0.0;
+    }
+    if (!std::isfinite(data.fricativeLowpassHz) || data.fricativeLowpassHz <= 0.0)
+        throw std::invalid_argument("fricativeResponse.lowpass.hzには正の周波数を指定してね");
+    if (!std::isfinite(data.fricativeLowpassQ) || data.fricativeLowpassQ < 0.0)
+        throw std::invalid_argument("fricativeResponse.lowpass.qには0以上を指定してね");
+    if (!std::isfinite(data.fricativeHighpassHz) || data.fricativeHighpassHz <= 0.0)
+        throw std::invalid_argument("fricativeResponse.highPass.hzには正の周波数を指定してね");
+    if (!std::isfinite(data.fricativeHighpassQ) || data.fricativeHighpassQ < 0.0)
+        throw std::invalid_argument("fricativeResponse.highPass.qには0以上を指定してね");
+
     std::array<std::string, 8> vowel_list = { "u","i","A","a","m","m","n","n" };
     for (int i = 0;i < vowel_list.size();i++) {
         const size_t formantNum = json.at("formants").at(vowel_list[i]).size();
@@ -300,7 +349,19 @@ static void AdjustPitch(std::vector<double>& curve, const NesoraFuruVoiceData& v
 NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyData r) {
     NesoraSynthesizeVector svec;
     svec.SetVoice(data.voice);
-
+    svec.AddIntencity(0, data.harmonicsIntencitys);
+    svec.AddEvenIntencity(0, data.evenIntencity);
+    svec.AddOddIntencity(0, data.oddIntencity);
+    svec.AddHarmonicsTilt(0, data.harmonicsTilt);
+    svec.AddFricativeLowpassHz(0, data.fricativeLowpassHz);
+    svec.AddFricativeLowpassQ(0, data.fricativeLowpassQ);
+    svec.AddFricativeHighpassHz(0, data.fricativeHighpassHz);
+    svec.AddFricativeHighpassQ(0, data.fricativeHighpassQ);
+    svec.AddJitter(0, data.jitter);
+    svec.AddSimmer(0, data.simmer);
+    svec.AddAlternation(0, data.alternation);
+    svec.AddCreakProsobability(0, data.creakProsobability);
+    svec.AddCreakIntencity(0, data.creakIntencity);
 
     AdjustPitch(r.f0, data);
     svec.AddFrequency(0, data.f0);

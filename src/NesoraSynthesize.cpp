@@ -48,6 +48,58 @@ namespace nesora {
 		nasal = nasalDatas;
 	}
 
+	void NesoraSynthesizeVector::SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys = intencityDatas;
+	}
+
+	void NesoraSynthesizeVector::SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas) {
+		evenIntencity = evenIntencityDatas;
+	}
+
+	void NesoraSynthesizeVector::SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas) {
+		oddIntencity = oddIntencityDatas;
+	}
+
+	void NesoraSynthesizeVector::SetHarmonicsTilt(NesoraTimeArray<nsfloat> harmonicsTiltDatas) {
+		harmonicsTilt = harmonicsTiltDatas;
+	}
+
+	void NesoraSynthesizeVector::SetFricativeLowpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeVector::SetFricativeLowpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassQ = valueDatas;
+	}
+
+	void NesoraSynthesizeVector::SetFricativeHighpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeVector::SetFricativeHighpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassQ = valueDatas;
+	}
+
+	void NesoraSynthesizeVector::SetJitter(NesoraTimeArray<nsfloat> jitterDatas) {
+		jitter = jitterDatas;
+	}
+
+	void NesoraSynthesizeVector::SetSimmer(NesoraTimeArray<nsfloat> simmerDatas) {
+		simmer = simmerDatas;
+	}
+
+	void NesoraSynthesizeVector::SetAlternation(NesoraTimeArray<nsfloat> alternationDatas) {
+		alternation = alternationDatas;
+	}
+
+	void NesoraSynthesizeVector::SetCreakProsobability(NesoraTimeArray<nsfloat> creakProsobabilityDatas) {
+		creakProsobability = creakProsobabilityDatas;
+	}
+
+	void NesoraSynthesizeVector::SetCreakIntencity(NesoraTimeArray<nsfloat> creakIntencityDatas) {
+		creakIntencity = creakIntencityDatas;
+	}
+
 
 	void NesoraSynthesizeVector::AddVowelVectors(NesoraTimeVariable<NesoraSynthesizeVowelVector> vowelVectorDatas) {
 		vowelVector.insert(vowelVectorDatas);
@@ -67,6 +119,58 @@ namespace nesora {
 
 	void NesoraSynthesizeVector::AddNasal(NesoraTimeVariable<nsfloat> nasalDatas) {
 		nasal.insert(nasalDatas);
+	}
+
+	void NesoraSynthesizeVector::AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys.insert(intencityDatas);
+	}
+
+	void NesoraSynthesizeVector::AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas) {
+		evenIntencity.insert(evenIntencityDatas);
+	}
+
+	void NesoraSynthesizeVector::AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas) {
+		oddIntencity.insert(oddIntencityDatas);
+	}
+
+	void NesoraSynthesizeVector::AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas) {
+		harmonicsTilt.insert(harmonicsTiltDatas);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeLowpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeLowpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassQ.insert(valueData);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassQ.insert(valueData);
+	}
+
+	void NesoraSynthesizeVector::AddJitter(NesoraTimeVariable<nsfloat> jitterDatas) {
+		jitter.insert(jitterDatas);
+	}
+
+	void NesoraSynthesizeVector::AddSimmer(NesoraTimeVariable<nsfloat> simmerDatas) {
+		simmer.insert(simmerDatas);
+	}
+
+	void NesoraSynthesizeVector::AddAlternation(NesoraTimeVariable<nsfloat> alternationDatas) {
+		alternation.insert(alternationDatas);
+	}
+
+	void NesoraSynthesizeVector::AddCreakProsobability(NesoraTimeVariable<nsfloat> creakProsobabilityDatas) {
+		creakProsobability.insert(creakProsobabilityDatas);
+	}
+
+	void NesoraSynthesizeVector::AddCreakIntencity(NesoraTimeVariable<nsfloat> creakIntencityDatas) {
+		creakIntencity.insert(creakIntencityDatas);
 	}
 
 
@@ -90,6 +194,58 @@ namespace nesora {
 		nasal.insert(t, nasalDatas);
 	}
 
+	void NesoraSynthesizeVector::AddIntencity(nsfloat t, std::vector<nsfloat> intencityData) {
+		intencitys.insert(t, intencityData);
+	}
+
+	void NesoraSynthesizeVector::AddEvenIntencity(nsfloat t, nsfloat evenIntencityData) {
+		evenIntencity.insert(t, evenIntencityData);
+	}
+
+	void NesoraSynthesizeVector::AddOddIntencity(nsfloat t, nsfloat oddIntencityData) {
+		oddIntencity.insert(t, oddIntencityData);
+	}
+
+	void NesoraSynthesizeVector::AddHarmonicsTilt(nsfloat t, nsfloat harmonicsTiltData) {
+		harmonicsTilt.insert(t, harmonicsTiltData);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeLowpassHz(nsfloat t, nsfloat value) {
+		fricativeLowpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeLowpassQ(nsfloat t, nsfloat value) {
+		fricativeLowpassQ.insert(t, value);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassHz(nsfloat t, nsfloat value) {
+		fricativeHighpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeVector::AddFricativeHighpassQ(nsfloat t, nsfloat value) {
+		fricativeHighpassQ.insert(t, value);
+	}
+
+	void NesoraSynthesizeVector::AddJitter(nsfloat t, nsfloat jitterData) {
+		jitter.insert(t, jitterData);
+	}
+
+	void NesoraSynthesizeVector::AddSimmer(nsfloat t, nsfloat simmerData) {
+		simmer.insert(t, simmerData);
+	}
+
+	void NesoraSynthesizeVector::AddAlternation(nsfloat t, nsfloat alternationData) {
+		alternation.insert(t, alternationData);
+	}
+
+	void NesoraSynthesizeVector::AddCreakProsobability(nsfloat t, nsfloat creakProsobabilityData) {
+		creakProsobability.insert(t, creakProsobabilityData);
+	}
+
+	void NesoraSynthesizeVector::AddCreakIntencity(nsfloat t, nsfloat creakIntencityData) {
+		creakIntencity.insert(t, creakIntencityData);
+	}
+
 
 	NesoraSynthesizeFormant NesoraSynthesizeVector::SynthesizeFormant() {
 		outputFormant.SetFrequencys(freq);
@@ -110,6 +266,20 @@ namespace nesora {
 			outputFormant.AddFormant(vv.time, formant);
 		}
 
+		outputFormant.SetIntencitys(intencitys);
+		outputFormant.SetEvenIntencitys(evenIntencity);
+		outputFormant.SetOddIntencitys(oddIntencity);
+		outputFormant.SetHarmonicsTilt(harmonicsTilt);
+		outputFormant.SetFricativeLowpassHz(fricativeLowpassHz);
+		outputFormant.SetFricativeLowpassQ(fricativeLowpassQ);
+		outputFormant.SetFricativeHighpassHz(fricativeHighpassHz);
+		outputFormant.SetFricativeHighpassQ(fricativeHighpassQ);
+		outputFormant.SetJitter(jitter);
+		outputFormant.SetSimmer(simmer);
+		outputFormant.SetAlternation(alternation);
+		outputFormant.SetCreakProsobability(creakProsobability);
+		outputFormant.SetCreakIntencity(creakIntencity);
+
 		return outputFormant;
 	}
 
@@ -120,6 +290,19 @@ namespace nesora {
 		vol.push_back(invec.vol, backtime);
 		fric.push_back(invec.fric, backtime);
 		nasal.push_back(invec.nasal, backtime);
+		intencitys.push_back(invec.intencitys, backtime);
+		evenIntencity.push_back(invec.evenIntencity, backtime);
+		oddIntencity.push_back(invec.oddIntencity, backtime);
+		harmonicsTilt.push_back(invec.harmonicsTilt, backtime);
+		fricativeLowpassHz.push_back(invec.fricativeLowpassHz, backtime);
+		fricativeLowpassQ.push_back(invec.fricativeLowpassQ, backtime);
+		fricativeHighpassHz.push_back(invec.fricativeHighpassHz, backtime);
+		fricativeHighpassQ.push_back(invec.fricativeHighpassQ, backtime);
+		jitter.push_back(invec.jitter, backtime);
+		simmer.push_back(invec.simmer, backtime);
+		alternation.push_back(invec.alternation, backtime);
+		creakProsobability.push_back(invec.creakProsobability, backtime);
+		creakIntencity.push_back(invec.creakIntencity, backtime);
 		std::cout << vowelVector.GetMaxTime() << std::endl;
 	}
 
@@ -189,6 +372,45 @@ namespace nesora {
 
 
 
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator*(const nsfloat&t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (auto& a : out.buffer)
+			a *= t;
+		return out;
+	}
+
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator/(const nsfloat& t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (auto& a : out.buffer)
+			a /= t;
+		return out;
+	}
+
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator+(const NesoraSynthesizeTimeVector& t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (size_t i = 0;i < std::max(out.buffer.size(), t.buffer.size());i++)
+			out.buffer[i] += t.buffer[i];
+		return out;
+	}
+
+	const NesoraSynthesizeTimeVector NesoraSynthesizeTimeVector::operator-(const NesoraSynthesizeTimeVector& t) const {
+		NesoraSynthesizeTimeVector out = *this;
+		for (size_t i = 0;i < std::max(out.buffer.size(), t.buffer.size());i++)
+			out.buffer[i] -= t.buffer[i];
+		return out;
+	}
+
+	const bool NesoraSynthesizeTimeVector::operator==(const NesoraSynthesizeTimeVector& t) const {
+		for (size_t i = 0;i < std::max((*this).buffer.size(), t.buffer.size());i++)
+			if ((*this).buffer[i] != t.buffer[i])return false;
+		return true;
+	}
+
+	const bool NesoraSynthesizeTimeVector::operator!=(const NesoraSynthesizeTimeVector& t) const {
+		for (size_t i = 0;i < std::max((*this).buffer.size(), t.buffer.size());i++)
+			if ((*this).buffer[i] != t.buffer[i])return true;
+		return false;
+	}
 
 
 
@@ -229,6 +451,58 @@ namespace nesora {
 		nasal = nasalDatas;
 	}
 
+	void NesoraSynthesizeFormant::SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys = intencityDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas) {
+		evenIntencity = evenIntencityDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas) {
+		oddIntencity = oddIntencityDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetHarmonicsTilt(NesoraTimeArray<nsfloat> harmonicsTiltDatas) {
+		harmonicsTilt = harmonicsTiltDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetFricativeLowpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetFricativeLowpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeLowpassQ = valueDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetFricativeHighpassHz(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassHz = valueDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetFricativeHighpassQ(NesoraTimeArray<nsfloat> valueDatas) {
+		fricativeHighpassQ = valueDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetJitter(NesoraTimeArray<nsfloat> jitterDatas) {
+		jitter = jitterDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetSimmer(NesoraTimeArray<nsfloat> simmerDatas) {
+		simmer = simmerDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetAlternation(NesoraTimeArray<nsfloat> alternationDatas) {
+		alternation = alternationDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetCreakProsobability(NesoraTimeArray<nsfloat> creakProsobabilityDatas) {
+		creakProsobability = creakProsobabilityDatas;
+	}
+
+	void NesoraSynthesizeFormant::SetCreakIntencity(NesoraTimeArray<nsfloat> creakIntencityDatas) {
+		creakIntencity = creakIntencityDatas;
+	}
+
 
 	void NesoraSynthesizeFormant::AddFormant(NesoraTimeVariable<NesoraSynthesizeFormantData> formantDatas) {
 		formants.insert(formantDatas);
@@ -248,6 +522,58 @@ namespace nesora {
 
 	void NesoraSynthesizeFormant::AddNasal(NesoraTimeVariable<nsfloat> nasalDatas) {
 		nasal.insert(nasalDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas) {
+		intencitys.insert(intencityDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas) {
+		evenIntencity.insert(evenIntencityDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas) {
+		oddIntencity.insert(oddIntencityDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas) {
+		harmonicsTilt.insert(harmonicsTiltDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeLowpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeLowpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeLowpassQ.insert(valueData);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassHz(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassHz.insert(valueData);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassQ(NesoraTimeVariable<nsfloat> valueData) {
+		fricativeHighpassQ.insert(valueData);
+	}
+
+	void NesoraSynthesizeFormant::AddJitter(NesoraTimeVariable<nsfloat> jitterDatas) {
+		jitter.insert(jitterDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddSimmer(NesoraTimeVariable<nsfloat> simmerDatas) {
+		simmer.insert(simmerDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddAlternation(NesoraTimeVariable<nsfloat> alternationDatas) {
+		alternation.insert(alternationDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddCreakProsobability(NesoraTimeVariable<nsfloat> creakProsobabilityDatas) {
+		creakProsobability.insert(creakProsobabilityDatas);
+	}
+
+	void NesoraSynthesizeFormant::AddCreakIntencity(NesoraTimeVariable<nsfloat> creakIntencityDatas) {
+		creakIntencity.insert(creakIntencityDatas);
 	}
 
 
@@ -271,6 +597,58 @@ namespace nesora {
 		nasal.insert(t, nasalDatas);
 	}
 
+	void NesoraSynthesizeFormant::AddIntencity(nsfloat t, std::vector<nsfloat> intencityData) {
+		intencitys.insert(t, intencityData);
+	}
+
+	void NesoraSynthesizeFormant::AddEvenIntencity(nsfloat t, nsfloat evenIntencityData) {
+		evenIntencity.insert(t, evenIntencityData);
+	}
+
+	void NesoraSynthesizeFormant::AddOddIntencity(nsfloat t, nsfloat oddIntencityData) {
+		oddIntencity.insert(t, oddIntencityData);
+	}
+
+	void NesoraSynthesizeFormant::AddHarmonicsTilt(nsfloat t, nsfloat harmonicsTiltData) {
+		harmonicsTilt.insert(t, harmonicsTiltData);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeLowpassHz(nsfloat t, nsfloat value) {
+		fricativeLowpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeLowpassQ(nsfloat t, nsfloat value) {
+		fricativeLowpassQ.insert(t, value);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassHz(nsfloat t, nsfloat value) {
+		fricativeHighpassHz.insert(t, value);
+	}
+
+	void NesoraSynthesizeFormant::AddFricativeHighpassQ(nsfloat t, nsfloat value) {
+		fricativeHighpassQ.insert(t, value);
+	}
+
+	void NesoraSynthesizeFormant::AddJitter(nsfloat t, nsfloat jitterData) {
+		jitter.insert(t, jitterData);
+	}
+
+	void NesoraSynthesizeFormant::AddSimmer(nsfloat t, nsfloat simmerData) {
+		simmer.insert(t, simmerData);
+	}
+
+	void NesoraSynthesizeFormant::AddAlternation(nsfloat t, nsfloat alternationData) {
+		alternation.insert(t, alternationData);
+	}
+
+	void NesoraSynthesizeFormant::AddCreakProsobability(nsfloat t, nsfloat creakProsobabilityData) {
+		creakProsobability.insert(t, creakProsobabilityData);
+	}
+
+	void NesoraSynthesizeFormant::AddCreakIntencity(nsfloat t, nsfloat creakIntencityData) {
+		creakIntencity.insert(t, creakIntencityData);
+	}
+
 
 	std::vector<nsfloat> NesoraSynthesizeFormant::MakeVoiceWave(const nsint& samplingFrequency) {
 		const nsfloat samplingFrequency_inv = (nsfloat)1 / (nsfloat)samplingFrequency;
@@ -284,17 +662,57 @@ namespace nesora {
 		vol.StartSequentialOrder();
 		fric.StartSequentialOrder();
 
+		intencitys.StartSequentialOrder();
+		evenIntencity.StartSequentialOrder();
+		oddIntencity.StartSequentialOrder();
+		harmonicsTilt.StartSequentialOrder();
+
+		fricativeLowpassHz.StartSequentialOrder();
+		fricativeLowpassQ.StartSequentialOrder();
+		fricativeHighpassHz.StartSequentialOrder();
+		fricativeHighpassQ.StartSequentialOrder();
+
+		jitter.StartSequentialOrder();
+		simmer.StartSequentialOrder();
+		alternation.StartSequentialOrder();
+		creakProsobability.StartSequentialOrder();
+		creakIntencity.StartSequentialOrder();
+
 		std::vector<NesoraBandpassFilter> bpfilter;
 		bpfilter.resize(formantNum);
 		for (auto& b : bpfilter)b.SetSamplingFreq(samplingFrequency);
+		NesoraLowpassFilter fricativeLowpassFilter;
+		NesoraHighpassFilter fricativeHighpassFilter;
+		fricativeLowpassFilter.SetSamplingFreq(samplingFrequency);
+		fricativeHighpassFilter.SetSamplingFreq(samplingFrequency);
 
 		std::vector<double> omega(maxFrequency / 100);
 		double num = 0;
+		double oldOmegIndex = 0;
+		double nowjitter = 0.0, nowsimmer = 1.0;
 		for (nsint i = 0;i < time;i++) {
 			NesoraSynthesizeFormantData formant = formants.SequentialOrder();
 			nsfloat v = vol.SequentialOrder();
 			nsfloat fct = fric.SequentialOrder();
-			nsfloat f = freq.SequentialOrder();
+			nsfloat f = freq.SequentialOrder() + nowjitter;
+
+			nsfloat lowpassHz = fricativeLowpassHz.SequentialOrder();
+			nsfloat lowpassQ = fricativeLowpassQ.SequentialOrder();
+			nsfloat highpassHz = fricativeHighpassHz.SequentialOrder();
+			nsfloat highpassQ = fricativeHighpassQ.SequentialOrder();
+			fricativeLowpassFilter.SetParameter(lowpassHz, lowpassQ);
+			fricativeHighpassFilter.SetParameter(highpassHz, highpassQ);
+
+			std::vector<nsfloat> ints = intencitys.SequentialOrder();
+			nsfloat eveni = evenIntencity.SequentialOrder();
+			nsfloat oddi = oddIntencity.SequentialOrder();
+			nsfloat htilt = harmonicsTilt.SequentialOrder();
+
+			nsfloat jit = jitter.SequentialOrder();
+			nsfloat sim = simmer.SequentialOrder();
+			nsfloat alt = alternation.SequentialOrder();
+			nsfloat creakp = creakProsobability.SequentialOrder();
+			nsfloat creaki = creakIntencity.SequentialOrder();
 
 			if (v == 0)
 				out[i] = 0;
@@ -308,7 +726,9 @@ namespace nesora {
 							const nsfloat x_minus_f_per_w = ((x * f) - formant.buffer[j].f) / formant.buffer[j].w;
 							fx += formant.buffer[j].h * std::exp(-x_minus_f_per_w * x_minus_f_per_w);
 						}
-						voicedOut += std::pow(10, (nsfloat)9 * (fx - (nsfloat)1) * (nsfloat)0.5) * std::sin(PI2 * (nsfloat)omega[x]);
+						voicedOut += std::pow(10, (nsfloat)9 * (fx - (nsfloat)1) * (nsfloat)0.5) * std::sin(PI2 * (nsfloat)omega[x]) * (((int)x % 2) == 0 ? eveni : oddi);
+						if (x < ints.size())
+							voicedOut *= ints[x];
 					}
 				}
 
@@ -318,8 +738,17 @@ namespace nesora {
 						bpfilter[j].SetParameter(formant.buffer[j].f, formant.buffer[j].w / (formant.buffer[j].f * 4));
 						fricativeOut += bpfilter[j].Filter(whiteNoise) * formant.buffer[j].h;
 					}
+					fricativeOut = fricativeHighpassFilter.Filter(fricativeLowpassFilter.Filter(fricativeOut));
 				}
-				out[i] = (voicedOut * (1 - fct) + fricativeOut * fct) * v;
+				out[i] = (voicedOut * (1 - fct) + fricativeOut * fct) * (v * nowsimmer);
+			}
+
+			nsfloat nowOmega0Int = 0;
+			nsfloat nowOmega0Deciaml = std::modf(omega[1], &nowOmega0Int);
+			if(oldOmegIndex != (int)nowOmega0Int) {
+				nowjitter = jit * (nsfloat)rand() / (nsfloat)RAND_MAX;
+				nowsimmer = (1.0 - (sim * (nsfloat)rand() / (nsfloat)RAND_MAX)) * ((1.0 - (1.0 - alt) * ((int)nowOmega0Int % 2))) * ((rand() < RAND_MAX * creakp) ? creaki : 1.0);
+				oldOmegIndex = (int)nowOmega0Int;
 			}
 		}
 

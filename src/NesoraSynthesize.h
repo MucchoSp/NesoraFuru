@@ -27,6 +27,7 @@
 #include <vector>
 #include <array>
 #include <algorithm>
+#include <random>
 
 #include "NesoraType.h"
 #include "NesoraGenericClass.h"
@@ -107,6 +108,12 @@ namespace nesora {
 		NesoraTimeArray<nsfloat> oddIntencity;	//奇数番目の倍音の大きさ
 		NesoraTimeArray<nsfloat> harmonicsTilt;	//倍音の傾斜
 
+		NesoraTimeArray<nsfloat> jitter;	//周期のばらつき
+		NesoraTimeArray<nsfloat> simmer;	//周期ごとの音量変化
+		NesoraTimeArray<nsfloat> alternation;	//一周期ごとの強弱
+		NesoraTimeArray<nsfloat> creakProsobability;	//不規則な音量変化の発生率
+		NesoraTimeArray<nsfloat> creakIntencity;	//不規則な音量変化の大きさ
+
 	public:
 
 		NesoraSynthesizeFormant();
@@ -119,6 +126,12 @@ namespace nesora {
 		void SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas);
 		void SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas);
 		void SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas);
+		void SetHarmonicsTilt(NesoraTimeArray<nsfloat> harmonicsTiltDatas);
+		void SetJitter(NesoraTimeArray<nsfloat> jitterDatas);
+		void SetSimmer(NesoraTimeArray<nsfloat> simmerDatas);
+		void SetAlternation(NesoraTimeArray<nsfloat> alternationDatas);
+		void SetCreakProsobability(NesoraTimeArray<nsfloat> creakProsobabilityDatas);
+		void SetCreakIntencity(NesoraTimeArray<nsfloat> creakIntencityDatas);
 
 		void AddFormant(NesoraTimeVariable<NesoraSynthesizeFormantData> formantDatas);
 		void AddFrequency(NesoraTimeVariable<nsfreq_t> frequencyDatas);
@@ -128,6 +141,12 @@ namespace nesora {
 		void AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas);
 		void AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas);
 		void AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas);
+		void AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas);
+		void AddJitter(NesoraTimeVariable<nsfloat> jitterDatas);
+		void AddSimmer(NesoraTimeVariable<nsfloat> simmerDatas);
+		void AddAlternation(NesoraTimeVariable<nsfloat> alternationDatas);
+		void AddCreakProsobability(NesoraTimeVariable<nsfloat> creakProsobabilityDatas);
+		void AddCreakIntencity(NesoraTimeVariable<nsfloat> creakIntencityDatas);
 
 		void AddFormant(nsfloat t, NesoraSynthesizeFormantData formantData);
 		void AddFrequency(nsfloat t, nsfreq_t frequencyData);
@@ -137,6 +156,12 @@ namespace nesora {
 		void AddIntencity(nsfloat t, std::vector<nsfloat> intencityData);
 		void AddEvenIntencity(nsfloat t, nsfloat evenIntencityData);
 		void AddOddIntencity(nsfloat t, nsfloat oddIntencityData);
+		void AddHarmonicsTilt(nsfloat t, nsfloat harmonicsTiltData);
+		void AddJitter(nsfloat t, nsfloat jitterData);
+		void AddSimmer(nsfloat t, nsfloat simmerData);
+		void AddAlternation(nsfloat t, nsfloat alternationData);
+		void AddCreakProsobability(nsfloat t, nsfloat creakProsobabilityData);
+		void AddCreakIntencity(nsfloat t, nsfloat creakIntencityData);
 
 		std::vector<nsfloat> MakeVoiceWave(const nsint& samplingFrequency);
 		std::vector<nsfloat> MakePhonemeWave(const nsint& samplingFrequency);
@@ -212,6 +237,11 @@ namespace nesora {
 		NesoraTimeArray<nsfloat> evenIntencity;	//偶数番目の倍音の大きさ
 		NesoraTimeArray<nsfloat> oddIntencity;	//奇数番目の倍音の大きさ
 		NesoraTimeArray<nsfloat> harmonicsTilt;	//倍音の傾斜
+		NesoraTimeArray<nsfloat> jitter;	//周期のばらつき
+		NesoraTimeArray<nsfloat> simmer;	//周期ごとの音量変化
+		NesoraTimeArray<nsfloat> alternation;	//一周期ごとの強弱
+		NesoraTimeArray<nsfloat> creakProsobability;	//不規則な音量変化の発生率
+		NesoraTimeArray<nsfloat> creakIntencity;	//不規則な音量変化の大きさ
 
 		NesoraSynthesizeFormant outputFormant;
 
@@ -230,6 +260,12 @@ namespace nesora {
 		void SetIntencitys(NesoraTimeArray<NesoraSynthesizeTimeVector> intencityDatas);
 		void SetEvenIntencitys(NesoraTimeArray<nsfloat> evenIntencityDatas);
 		void SetOddIntencitys(NesoraTimeArray<nsfloat> oddIntencityDatas);
+		void SetHarmonicsTilt(NesoraTimeArray<nsfloat> harmonicsTiltDatas);
+		void SetJitter(NesoraTimeArray<nsfloat> jitterDatas);
+		void SetSimmer(NesoraTimeArray<nsfloat> simmerDatas);
+		void SetAlternation(NesoraTimeArray<nsfloat> alternationDatas);
+		void SetCreakProsobability(NesoraTimeArray<nsfloat> creakProsobabilityDatas);
+		void SetCreakIntencity(NesoraTimeArray<nsfloat> creakIntencityDatas);
 
 		void AddVowelVectors(NesoraTimeVariable<NesoraSynthesizeVowelVector> vowelVectorDatas);
 		void AddFrequencys(NesoraTimeVariable<nsfreq_t> frequencyDatas);
@@ -239,6 +275,12 @@ namespace nesora {
 		void AddIntencity(NesoraTimeVariable<NesoraSynthesizeTimeVector> intencityDatas);
 		void AddEvenIntencity(NesoraTimeVariable<nsfloat> evenIntencityDatas);
 		void AddOddIntencity(NesoraTimeVariable<nsfloat> oddIntencityDatas);
+		void AddHarmonicsTilt(NesoraTimeVariable<nsfloat> harmonicsTiltDatas);
+		void AddJitter(NesoraTimeVariable<nsfloat> jitterDatas);
+		void AddSimmer(NesoraTimeVariable<nsfloat> simmerDatas);
+		void AddAlternation(NesoraTimeVariable<nsfloat> alternationDatas);
+		void AddCreakProsobability(NesoraTimeVariable<nsfloat> creakProsobabilityDatas);
+		void AddCreakIntencity(NesoraTimeVariable<nsfloat> creakIntencityDatas);
 
 		void AddVowelVector(nsfloat t, NesoraSynthesizeVowelVector vowelVectorData);
 		void AddFrequency(nsfloat t, nsfreq_t frequencyData);
@@ -248,6 +290,12 @@ namespace nesora {
 		void AddIntencity(nsfloat t, std::vector<nsfloat> intencityData);
 		void AddEvenIntencity(nsfloat t, nsfloat evenIntencityData);
 		void AddOddIntencity(nsfloat t, nsfloat oddIntencityData);
+		void AddHarmonicsTilt(nsfloat t, nsfloat harmonicsTiltData);
+		void AddJitter(nsfloat t, nsfloat jitterData);
+		void AddSimmer(nsfloat t, nsfloat simmerData);
+		void AddAlternation(nsfloat t, nsfloat alternationData);
+		void AddCreakProsobability(nsfloat t, nsfloat creakProsobabilityData);
+		void AddCreakIntencity(nsfloat t, nsfloat creakIntencityData);
 
 		NesoraSynthesizeFormant SynthesizeFormant();
 

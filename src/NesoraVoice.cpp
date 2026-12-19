@@ -122,6 +122,21 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
         data.harmonicsTilt = 1.0;
     }
 
+    if (json.contains("phonation")) {
+        data.jitter = json.at("phonation").at("jitter").get<double>();
+        data.simmer = json.at("phonation").at("simmer").get<double>();
+        data.alternation = json.at("phonation").at("alternation").get<double>();
+        data.creakProsobability = json.at("phonation").at("creakProsobability").get<double>();
+        data.creakIntencity = json.at("phonation").at("creakIntencity").get<double>();
+    }
+    else {
+        data.jitter = 0.0;
+        data.simmer = 0.0;
+        data.alternation = 0.0;
+        data.creakProsobability = 0.0;
+        data.creakIntencity = 1.0;
+    }
+
     std::array<std::string, 8> vowel_list = { "u","i","A","a","m","m","n","n" };
     for (int i = 0;i < vowel_list.size();i++) {
         const size_t formantNum = json.at("formants").at(vowel_list[i]).size();
@@ -316,6 +331,12 @@ NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyDa
     svec.AddIntencity(0, data.harmonicsIntencitys);
     svec.AddEvenIntencity(0, data.evenIntencity);
     svec.AddOddIntencity(0, data.oddIntencity);
+    svec.AddHarmonicsTilt(0, data.harmonicsTilt);
+    svec.AddJitter(0, data.jitter);
+    svec.AddSimmer(0, data.simmer);
+    svec.AddAlternation(0, data.alternation);
+    svec.AddCreakProsobability(0, data.creakProsobability);
+    svec.AddCreakIntencity(0, data.creakIntencity);
 
     AdjustPitch(r.f0, data);
     svec.AddFrequency(0, data.f0);

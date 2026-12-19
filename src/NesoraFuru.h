@@ -197,6 +197,12 @@ namespace nesora {
 		double evenIntencity;
 		double oddIntencity;
 		double harmonicsTilt;
+
+		double jitter;
+		double simmer;
+		double alternation;
+		double creakProsobability;
+		double creakIntencity;
 	};
 
 	// 声

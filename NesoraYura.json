@@ -1003,5 +1003,13 @@
       "fricatives": [],
       "frequencys": []
     }
+  },
+
+  "phonation": {
+    "jitter": 0.0,
+    "simmer": 0.0,
+    "alternation": 1.0,
+    "creakProsobability": 0.0,
+    "creakIntencity": 0.0
   }
 }

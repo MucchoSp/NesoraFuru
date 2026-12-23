@@ -209,7 +209,7 @@ const char* nesora_synthesize(NesoraHandle* handle, const char* text, double* ou
     try {
         auto samples = handle->engine.Synthesize(text);
         samples.resize(size);
-        std::memcpy(output, samples.data(), size);
+        std::memcpy(output, samples.data(), size * sizeof(double));
 
         return nullptr;  // 成功
     }
@@ -230,7 +230,7 @@ const char* nesora_synthesize_prosody(NesoraHandle* handle, NesoraProsodyHandle*
     try {
         auto samples = handle->engine.SynthesizeFromProsody(prosody->prosdy);
         samples.resize(size);
-        std::memcpy(output, samples.data(), size);
+        std::memcpy(output, samples.data(), size * sizeof(double));
 
         return nullptr;  // 成功
     }
@@ -265,7 +265,7 @@ extern "C" const char* nesora_synthesize_to_wav(NesoraHandle* handle, const char
     }
 }
 
-extern "C" const char* nesora_synthesizee_prosody_to_wav(NesoraHandle* handle, NesoraProsodyHandle* prosody, const char* wav) {
+extern "C" const char* nesora_synthesize_prosody_to_wav(NesoraHandle* handle, NesoraProsodyHandle* prosody, const char* wav) {
     if (!handle || !prosody || !wav)
         return "Null pointer.";
 

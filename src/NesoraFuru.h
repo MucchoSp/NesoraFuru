@@ -271,6 +271,10 @@ namespace nesora {
 			analyzer = std::make_unique<NesoraAnalyzer>(dictionary, model);
 		}
 
+		NesoraFuruVoice GetVoice() {
+			return voice;
+		}
+
 	private:
 
 		NesoraFuruVoice voice;

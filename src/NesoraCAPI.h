@@ -31,6 +31,9 @@ extern "C" {
         NesoraHandle* handle,
         const char* json
     );
+    double nesora_get_voice_f0(
+        NesoraHandle* handle
+    );
 
     // 韻律
     int nesora_analyze(

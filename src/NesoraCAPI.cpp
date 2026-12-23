@@ -3,6 +3,10 @@
 #include <cstdio>
 #include <exception>
 
+extern "C" const char* nesora_get_version(void) {
+    return "0-4.0.1.0";
+}
+
 // 辞書、声、文章を渡して、指定の場所にwavを出力する関数
 extern "C" const char* nesora_synthesize_wav(
     const char* dictionary,  // Open JTalk の辞書フォルダ
@@ -173,6 +177,14 @@ extern "C" int nesora_load_voice_json(NesoraHandle* handle, const char* json) {
         return -2;
     }
 }
+
+double nesora_get_voice_f0(NesoraHandle* handle) {
+    if (!handle)
+        return -1;
+
+    return handle->engine.GetVoice().GetData().f0;
+}
+
 
 extern "C" int nesora_analyze(NesoraHandle* handle, const char* text, NesoraProsodyHandle* output) {
     if (!handle || !text || !output)

@@ -61,8 +61,11 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
 
     stream.seekg(0, std::ios::beg);
 
-	nlohmann::json json = nlohmann::json::parse(stream);
+    nlohmann::json json = nlohmann::json::parse(stream);
+    return LoadVoiceFromJson(json);
+}
 
+int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
     if (!json.contains("name")) {
         //std::cout << "nameがないよ" << std::endl;
         throw std::invalid_argument("nameがないよ");

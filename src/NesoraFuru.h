@@ -220,6 +220,7 @@ namespace nesora {
 		}
 
 		int LoadVoice(std::string filepath);
+		int LoadVoiceFromJson(nlohmann::json json);
 
 		void SetNesoraFuru();
 
@@ -246,27 +247,35 @@ namespace nesora {
 	class NesoraFuru {
 	public:
 
-		NesoraFuru() {}
-		~NesoraFuru();
+		NesoraFuru() = default;
+		~NesoraFuru() = default;
 
 		// 日本語の文章を入力して合成をする
 		std::vector<double> Synthesize(std::string script);
 		std::vector<double> SynthesizeAques(std::string script);
+		std::vector<double> SynthesizeFromProsody(NesoraProsodyData script);
+
+		NesoraProsodyData AnalyzeProsody(std::string script);
+		NesoraProsodyData AnalyzeAquesProsody(std::string script);
+
 		void SetVoice(const NesoraFuruVoice& nesoraFuruVocie) {
 			voice = nesoraFuruVocie;
 		}
 		int LoadVoice(std::string filepath) {
 			return voice.LoadVoice(filepath);
 		}
-		void SetAnalyzer(NesoraAnalyzer* nesoraFuruAnalyzer) {
-			analyzer = nesoraFuruAnalyzer;
+		int LoadVoiceFromJson(nlohmann::json voiceJson) {
+			return voice.LoadVoiceFromJson(voiceJson);
+		}
+		void SetAnalyzer(const std::string& dictionary, const std::string& model) {
+			analyzer = std::make_unique<NesoraAnalyzer>(dictionary, model);
 		}
 
 	private:
 
 		NesoraFuruVoice voice;
 		NesoraSynthesizeFormant synthesizer;
-		NesoraAnalyzer* analyzer;
+		std::unique_ptr<NesoraAnalyzer> analyzer;
 
 		double samplingFrequency = 48000.0;
 

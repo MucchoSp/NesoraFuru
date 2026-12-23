@@ -87,8 +87,6 @@ namespace nesora {
 
 	// MARK: NesoraFuru
 
-    NesoraFuru::~NesoraFuru() = default;
-
 	std::vector<double> NesoraFuru::Synthesize(std::string script) {
         NesoraProsodyData prosody = (*analyzer).Analyze(script, 1.0);
         //savePhonesAsTextGrid(prosody.phones, "Phones.textgrid", prosody.frame_seconds);
@@ -100,5 +98,17 @@ namespace nesora {
         //savePhonesAsTextGrid(prosody.phones, "Phones.textgrid", prosody.frame_seconds);
 		return voice.GenerateSynthesizeVector(prosody).SynthesizeFormant().MakeVoiceWave(samplingFrequency);
 	}
+
+    std::vector<double> NesoraFuru::SynthesizeFromProsody(NesoraProsodyData prosody) {
+        return voice.GenerateSynthesizeVector(prosody).SynthesizeFormant().MakeVoiceWave(samplingFrequency);
+    }
+
+    NesoraProsodyData NesoraFuru::AnalyzeProsody(std::string script) {
+        return (*analyzer).Analyze(script, 1.0);
+    }
+
+    NesoraProsodyData NesoraFuru::AnalyzeAquesProsody(std::string script) {
+        return (*analyzer).AnalyzeAques(script, 1.0);
+    }
 
 } // namespace nesora

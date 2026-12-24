@@ -130,7 +130,7 @@ namespace nesora {
     }
 
     void NesoraProsodyData::ResizeRegion(size_t begin, size_t end, size_t new_length) {
-        if (begin > end || end > f0.size())
+        if (begin >= end || end > f0.size())
             throw std::out_of_range("Resize region is outside the F0 data");
         if (new_length == 0)
             throw std::invalid_argument("Region length must be positive");
@@ -143,48 +143,67 @@ namespace nesora {
         const auto amount = growing ? new_length - old_length : old_length - new_length;
         if (new_length > (std::numeric_limits<size_t>::max)() - begin)
             throw std::length_error("Resized region is too large");
-        const auto new_end = begin + new_length;
+        const auto new_frame_count = f0.size() - old_length;
+        if (new_length > (std::numeric_limits<size_t>::max)() - new_frame_count)
+            throw std::length_error("Resized F0 data is too large");
 
-        const auto check_shift = [end, growing, amount](size_t frame) {
-            if (frame >= end && growing && amount > (std::numeric_limits<size_t>::max)() - frame)
-                throw std::length_error("Resized timeline is too large");
-        };
-        for (const auto& phone : phones) {
-            check_shift(phone.begin_frame);
-            check_shift(phone.end_frame);
-        }
-        for (const auto& phrase : phrases) {
-            for (const auto& mora : phrase.moras) {
-                check_shift(mora.begin_frame);
-                check_shift(mora.end_frame);
-            }
-        }
-
-        if (growing) {
-            const double fill_value = begin < end ? f0[end - 1] : (begin > 0 ? f0[begin - 1] : 0.0);
-            f0.insert(f0.begin() + end, amount, fill_value);
-        } else {
-            f0.erase(f0.begin() + new_end, f0.begin() + end);
-        }
-
-        const auto shift_frame = [end, growing, amount](size_t& frame) {
+        const auto resize_boundary = [=](size_t frame) {
+            if (frame <= begin)
+                return frame;
             if (frame >= end) {
-                if (growing)
-                    frame += amount;
-                else
-                    frame -= amount;
+                if (growing && amount > (std::numeric_limits<size_t>::max)() - frame)
+                    throw std::length_error("Resized timeline is too large");
+                return growing ? frame + amount : frame - amount;
             }
+
+            const auto scaled = static_cast<long double>(frame - begin) * new_length / old_length;
+            return begin + static_cast<size_t>(std::floor(scaled + 0.5L));
         };
-        for (auto& phone : phones) {
-            shift_frame(phone.begin_frame);
-            shift_frame(phone.end_frame);
+
+        auto resized_phones = phones;
+        auto resized_phrases = phrases;
+        for (auto& phone : resized_phones) {
+            phone.begin_frame = resize_boundary(phone.begin_frame);
+            phone.end_frame = resize_boundary(phone.end_frame);
         }
-        for (auto& phrase : phrases) {
+        for (auto& phrase : resized_phrases) {
             for (auto& mora : phrase.moras) {
-                shift_frame(mora.begin_frame);
-                shift_frame(mora.end_frame);
+                mora.begin_frame = resize_boundary(mora.begin_frame);
+                mora.end_frame = resize_boundary(mora.end_frame);
             }
         }
+
+        size_t previous_end = 0;
+        for (const auto& phone : resized_phones) {
+            if (phone.begin_frame != previous_end || phone.begin_frame >= phone.end_frame)
+                throw std::invalid_argument("Resize would make a phone interval invalid");
+            previous_end = phone.end_frame;
+        }
+        if (!resized_phones.empty() && previous_end != new_frame_count + new_length)
+            throw std::invalid_argument("Resize would make phone and F0 lengths disagree");
+
+        previous_end = 0;
+        for (const auto& phrase : resized_phrases) {
+            for (const auto& mora : phrase.moras) {
+                if (mora.begin_frame < previous_end || mora.begin_frame >= mora.end_frame)
+                    throw std::invalid_argument("Resize would make a mora interval invalid");
+                previous_end = mora.end_frame;
+            }
+        }
+
+        std::vector<double> resized_f0;
+        resized_f0.reserve(new_frame_count + new_length);
+        resized_f0.insert(resized_f0.end(), f0.begin(), f0.begin() + begin);
+        for (size_t i = 0; i < new_length; ++i) {
+            const auto source_offset = static_cast<size_t>(
+                static_cast<long double>(i) * old_length / new_length);
+            resized_f0.push_back(f0[begin + source_offset]);
+        }
+        resized_f0.insert(resized_f0.end(), f0.begin() + end, f0.end());
+
+        phones.swap(resized_phones);
+        phrases.swap(resized_phrases);
+        f0.swap(resized_f0);
     }
 
     bool NesoraProsodyData::Validate(std::string* error) const {

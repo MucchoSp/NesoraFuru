@@ -18,6 +18,7 @@
 #include <codecvt>
 #include <cstdlib>
 #include <locale>
+#include <limits>
 #include <new>
 #include <stdexcept>
 #include <string>
@@ -112,6 +113,171 @@ namespace nesora {
             if (count) push(jp, pronunciation, nucleus);
         }
     }// namespace aqkana
+
+
+
+
+    void NesoraProsodyData::SetPhoneLength(size_t index, size_t frame_count) {
+        if (index >= phones.size())
+            throw std::out_of_range("Phone index is outside the prosody data");
+        ResizeRegion(phones[index].begin_frame, phones[index].end_frame, frame_count);
+    }
+
+    void NesoraProsodyData::SetMoraLength(size_t phrase_index, size_t mora_index, size_t frame_count) {
+        if (phrase_index >= phrases.size() || mora_index >= phrases[phrase_index].moras.size())
+            throw std::out_of_range("Mora index is outside the prosody data");
+        ResizeRegion(phrases[phrase_index].moras[mora_index].begin_frame, phrases[phrase_index].moras[mora_index].end_frame, frame_count);
+    }
+
+    void NesoraProsodyData::ResizeRegion(size_t begin, size_t end, size_t new_length) {
+        if (begin > end || end > f0.size())
+            throw std::out_of_range("Resize region is outside the F0 data");
+        if (new_length == 0)
+            throw std::invalid_argument("Region length must be positive");
+
+        const auto old_length = end - begin;
+        if (new_length == old_length)
+            return;
+
+        const bool growing = new_length > old_length;
+        const auto amount = growing ? new_length - old_length : old_length - new_length;
+        if (new_length > (std::numeric_limits<size_t>::max)() - begin)
+            throw std::length_error("Resized region is too large");
+        const auto new_end = begin + new_length;
+
+        const auto check_shift = [end, growing, amount](size_t frame) {
+            if (frame >= end && growing && amount > (std::numeric_limits<size_t>::max)() - frame)
+                throw std::length_error("Resized timeline is too large");
+        };
+        for (const auto& phone : phones) {
+            check_shift(phone.begin_frame);
+            check_shift(phone.end_frame);
+        }
+        for (const auto& phrase : phrases) {
+            for (const auto& mora : phrase.moras) {
+                check_shift(mora.begin_frame);
+                check_shift(mora.end_frame);
+            }
+        }
+
+        if (growing) {
+            const double fill_value = begin < end ? f0[end - 1] : (begin > 0 ? f0[begin - 1] : 0.0);
+            f0.insert(f0.begin() + end, amount, fill_value);
+        } else {
+            f0.erase(f0.begin() + new_end, f0.begin() + end);
+        }
+
+        const auto shift_frame = [end, growing, amount](size_t& frame) {
+            if (frame >= end) {
+                if (growing)
+                    frame += amount;
+                else
+                    frame -= amount;
+            }
+        };
+        for (auto& phone : phones) {
+            shift_frame(phone.begin_frame);
+            shift_frame(phone.end_frame);
+        }
+        for (auto& phrase : phrases) {
+            for (auto& mora : phrase.moras) {
+                shift_frame(mora.begin_frame);
+                shift_frame(mora.end_frame);
+            }
+        }
+    }
+
+    bool NesoraProsodyData::Validate(std::string* error) const {
+        auto fail = [&](const std::string& message) {
+            if (error)
+                *error = message;
+            return false;
+            };
+
+        if (error)
+            error->clear();
+
+        if (!std::isfinite(frame_seconds) || frame_seconds <= 0.0)
+            return fail("frame_seconds がおかしいかも。");
+
+        if (frame_size == 0)
+            return fail("frame_size が0だよ。");
+
+        const size_t frame_count = f0.size();
+
+        // 空の解析結果
+        if (frame_count == 0) {
+            if (!phones.empty() || !phrases.empty())
+                return fail("F0と音素情報が一致しないよ。");
+
+            return true;
+        }
+
+        // F0の検査
+        for (size_t i = 0; i < frame_count; ++i) {
+            if (!std::isfinite(f0[i]) || f0[i] < 0.0)
+                return fail(
+                    "F0がおかしいかも。frame="
+                    + std::to_string(i)
+                );
+        }
+
+        // 音素の検査
+        size_t previous_end = 0;
+
+        for (const auto& phone : phones) {
+            if (phone.text.empty())
+                return fail("音素名が空だよ。");
+
+            if (phone.begin_frame != previous_end)
+                return fail("音素が連続してないよ。");
+
+            if (phone.begin_frame >= phone.end_frame)
+                return fail("音素の長さがおかしいかも。");
+
+            if (phone.end_frame > frame_count)
+                return fail("音素が範囲外だよ。");
+
+            previous_end = phone.end_frame;
+        }
+
+        if (previous_end != frame_count)
+            return fail("音素とF0の長さが一致しないよ。");
+
+        // アクセント句・モーラの検査
+        previous_end = 0;
+
+        for (const auto& phrase : phrases) {
+            if (phrase.moras.empty())
+                return fail("空のアクセント句があるよ。");
+
+            if (phrase.nucleus < 0 ||
+                static_cast<size_t>(phrase.nucleus)
+            > phrase.moras.size())
+                return fail("アクセント核が範囲外だよ。");
+
+            for (const auto& mora : phrase.moras) {
+                if (mora.text.empty())
+                    return fail("モーラ名が空だよ。");
+
+                if (mora.begin_frame < previous_end)
+                    return fail("モーラが重複してるよ。");
+
+                if (mora.begin_frame >= mora.end_frame)
+                    return fail("モーラの長さがおかしいかも。");
+
+                if (mora.end_frame > frame_count)
+                    return fail("モーラが範囲外だよ。");
+
+                previous_end = mora.end_frame;
+            }
+        }
+
+        return true;
+    }
+
+
+
 
 	struct NesoraAnalyzer::State {
         Mecab mecab;

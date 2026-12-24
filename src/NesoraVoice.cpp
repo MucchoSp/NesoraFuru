@@ -61,8 +61,11 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
 
     stream.seekg(0, std::ios::beg);
 
-	nlohmann::json json = nlohmann::json::parse(stream);
+    nlohmann::json json = nlohmann::json::parse(stream);
+    return LoadVoiceFromJson(json);
+}
 
+int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
     if (!json.contains("name")) {
         //std::cout << "nameがないよ" << std::endl;
         throw std::invalid_argument("nameがないよ");
@@ -387,7 +390,7 @@ NesoraTimeArray<double> NesoraFuruVoice::GenerateVolumes(std::vector<NesoraSegme
 
 
 // 有声フレームの音程差を半音単位で伸縮し、Hzの算術平均を目標にそろえる。
-static void AdjustPitch(std::vector<double>& curve, const NesoraFuruVoiceData& voice) {
+void nesora::AdjustPitch(std::vector<double>& curve, const NesoraFuruVoiceData& voice) {
     if (!voice.matchVoiceF0 && voice.intonationScale == 1.0)
         return;
 
@@ -423,7 +426,7 @@ static void AdjustPitch(std::vector<double>& curve, const NesoraFuruVoiceData& v
     }
 }
 
-NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyData r) {
+NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyData r, bool adjustPitch) {
     NesoraSynthesizeVector svec;
     svec.SetVoice(data.voice);
     svec.AddIntensity(0, data.harmonicsIntensitys);
@@ -440,7 +443,8 @@ NesoraSynthesizeVector NesoraFuruVoice::GenerateSynthesizeVector(NesoraProsodyDa
     svec.AddCreakProbability(0, data.creakProbability);
     svec.AddCreakIntensity(0, data.creakIntensity);
 
-    AdjustPitch(r.f0, data);
+    if (adjustPitch)
+        AdjustPitch(r.f0, data);
     svec.AddFrequency(0, data.f0);
     for (size_t i = 0; i < r.f0.size(); i++) {
         if (r.f0[i] == 0)

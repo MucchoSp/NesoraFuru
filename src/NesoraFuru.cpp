@@ -87,18 +87,36 @@ namespace nesora {
 
 	// MARK: NesoraFuru
 
-    NesoraFuru::~NesoraFuru() = default;
-
-	std::vector<double> NesoraFuru::Synthesize(std::string script) {
+	std::vector<double> NesoraFuru::Synthesize(std::string script, bool adjustPitch) {
+        if (!analyzer)
+            throw std::logic_error("アナライザが設定されてないよ。");
         NesoraProsodyData prosody = (*analyzer).Analyze(script, 1.0);
         //savePhonesAsTextGrid(prosody.phones, "Phones.textgrid", prosody.frame_seconds);
-		return voice.GenerateSynthesizeVector(prosody).SynthesizeFormant().MakeVoiceWave(samplingFrequency);
+        return SynthesizeFromProsody(prosody, adjustPitch);
 	}
 
-	std::vector<double> NesoraFuru::SynthesizeAques(std::string script) {
+	std::vector<double> NesoraFuru::SynthesizeAques(std::string script, bool adjustPitch) {
+        if (!analyzer)
+            throw std::logic_error("アナライザが設定されてないよ。");
         NesoraProsodyData prosody = (*analyzer).AnalyzeAques(script, 1.0);
         //savePhonesAsTextGrid(prosody.phones, "Phones.textgrid", prosody.frame_seconds);
-		return voice.GenerateSynthesizeVector(prosody).SynthesizeFormant().MakeVoiceWave(samplingFrequency);
+		return SynthesizeFromProsody(prosody, adjustPitch);
 	}
+
+    std::vector<double> NesoraFuru::SynthesizeFromProsody(NesoraProsodyData prosody, bool adjustPitch) {
+        return voice.GenerateSynthesizeVector(prosody, adjustPitch).SynthesizeFormant().MakeVoiceWave(samplingFrequency);
+    }
+
+    NesoraProsodyData NesoraFuru::AnalyzeProsody(std::string script) {
+        if (!analyzer)
+            throw std::logic_error("アナライザが設定されてないよ。");
+        return (*analyzer).Analyze(script, 1.0);
+    }
+
+    NesoraProsodyData NesoraFuru::AnalyzeAquesProsody(std::string script) {
+        if (!analyzer)
+            throw std::logic_error("アナライザが設定されてないよ。");
+        return (*analyzer).AnalyzeAques(script, 1.0);
+    }
 
 } // namespace nesora

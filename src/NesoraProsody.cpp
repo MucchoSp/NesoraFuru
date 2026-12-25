@@ -477,6 +477,95 @@ namespace nesora {
             return {name, (std::max)(minConsonantMs, consonant.ms / speed), consonant.voiced};
         }
 
+        // 核とモーラ位置は 1 始まり。核 0 は平板型。
+        double AccentSemitones(std::size_t position, int nucleus) {
+            constexpr double high = 2.0;
+            constexpr double low = -2.0;
+            if (nucleus == 1) return position == 1 ? high : low;
+            if (position == 1) return low;
+            return nucleus == 0 || position <= static_cast<std::size_t>(nucleus) ? high : low;
+        }
+
+        // 発話を通した自然下降。無音・休止の時間は除き、息継ぎ後も傾きを引き継ぐ。
+        void ApplyUtteranceDeclination(NesoraProsodyData& out) {
+            constexpr double semitonesPerSecond = 1.2;
+            constexpr double maxFall = 3.0;
+            std::size_t frames = 0;
+            for (const auto& phrase : out.phrases)
+                frames += phrase.moras.back().end_frame - phrase.moras.front().begin_frame;
+            if (frames < 2) return;
+
+            // 基準音程を中心に、短い発話では下降幅を小さくする。
+            const double span = (std::min)(maxFall, frames * out.frame_seconds * semitonesPerSecond);
+            std::size_t elapsed = 0;
+            for (const auto& phrase : out.phrases) {
+                const auto end = phrase.moras.back().end_frame;
+                for (auto f = phrase.moras.front().begin_frame; f < end; ++f, ++elapsed) {
+                    if (out.f0[f] == 0.0) continue;
+                    const double position = static_cast<double>(elapsed) / (frames - 1);
+                    out.f0[f] *= std::exp2(span * (0.5 - position) / 12.0);
+                }
+            }
+        }
+
+        struct PitchTarget {
+            std::size_t frame;
+            double semitones;
+        };
+
+        void ApplyAccentPitch(NesoraProsodyData& out) {
+            // すべて半音単位。句内の下降は次の句頭で回復し、核による下降は息継ぎまで残る。
+            constexpr double fallPerMora = 0.5;
+            constexpr double maxPhraseFall = 1.5;
+            constexpr double downstepPerAccent = 0.8;
+            constexpr double maxDownstep = 2.4;
+            double downstep = 0.0;
+
+            // 音素長の確定後、各モーラの末尾音素（母音、N、cl）の中央を目標点とする。
+            // 無声区間も時間軸に含め、基準 F0 が 0 のフレームは無声のままにする。
+            std::size_t phoneIndex = 0;
+            PitchTarget previous{};
+            for (std::size_t i = 0; i < out.phrases.size(); ++i) {
+                const auto& phrase = out.phrases[i];
+                if (phrase.starts_breath_group) downstep = 0.0;
+                const auto count = phrase.moras.size();
+                const double step = count > 1 ? (std::min)(fallPerMora, maxPhraseFall / (count - 1)) : 0.0;
+                for (std::size_t j = 0; j < phrase.moras.size(); ++j) {
+                    const auto& mora = phrase.moras[j];
+                    while (phoneIndex < out.phones.size() && out.phones[phoneIndex].end_frame < mora.end_frame)
+                        ++phoneIndex;
+                    if (phoneIndex == out.phones.size() || out.phones[phoneIndex].end_frame != mora.end_frame)
+                        throw std::logic_error("Mora does not end at a phone boundary");
+                    const auto& tail = out.phones[phoneIndex];
+                    const double level = AccentSemitones(j + 1, phrase.nucleus) - downstep - step * j;
+                    const PitchTarget target{(tail.begin_frame + tail.end_frame) / 2, level};
+                    if (j == 0 && (i == 0 || phrase.starts_breath_group))
+                        previous = {mora.begin_frame, target.semitones};
+
+                    // 休止のない句境界でも半音単位の滑らかな補間を続ける。
+                    for (auto f = previous.frame; f < target.frame; ++f) {
+                        if (out.f0[f] == 0.0) continue;
+                        const double t = double(f - previous.frame) / double(target.frame - previous.frame);
+                        const double weight = t * t * (3.0 - 2.0 * t);
+                        const double st = previous.semitones + weight * (target.semitones - previous.semitones);
+                        out.f0[f] *= std::exp2(st / 12.0);
+                    }
+                    previous = target;
+                }
+
+                // 平板句では累積値を維持し、尾高を含む有核句の後だけ下げる。
+                if (phrase.nucleus > 0)
+                    downstep = (std::min)(maxDownstep, downstep + downstepPerAccent);
+
+                // 呼気段落の最後の目標点から母音末までは、その高さを保つ。
+                if (i + 1 == out.phrases.size() || out.phrases[i + 1].starts_breath_group) {
+                    const double ratio = std::exp2(previous.semitones / 12.0);
+                    for (auto f = previous.frame; f < phrase.moras.back().end_frame; ++f)
+                        out.f0[f] *= ratio;
+                }
+            }
+        }
+
         // ラベル列の両端の sil は音素リストに含まれない。pau はモーラに属さない。
         template<class Duration>
         void BuildSegments(const JPCommonLabel& label, NesoraProsodyData& out, Duration duration) {
@@ -557,7 +646,7 @@ namespace nesora {
         // 48 kHz、5 ms/フレーム。前後の無音と句読点の休止は話速によらず一定。
         constexpr double silenceMs = 100.0;
         constexpr double pauseMs = 180.0;
-        constexpr double voicedHz = 200.0;
+        constexpr double baseHz = 200.0;
         NesoraProsodyData out{0.005, 240, {}, {}, {}};
         if (!jp.head) return out;
         if (!jp.label) throw std::invalid_argument("JPCommon labels have not been generated");
@@ -577,9 +666,11 @@ namespace nesora {
             elapsedMs += rule.ms;
             const auto end = static_cast<std::size_t>(std::llround(elapsedMs / frameMs));
             const auto frames = (std::max)(end, out.f0.size() + 1) - out.f0.size();
-            out.f0.insert(out.f0.end(), frames, rule.voiced ? voicedHz : 0.0);
+            out.f0.insert(out.f0.end(), frames, rule.voiced ? baseHz : 0.0);
             return frames;
         });
+        ApplyAccentPitch(out);
+        ApplyUtteranceDeclination(out);
         std::string error;
         if (!out.Validate(&error)) throw std::runtime_error(error);
         return out;

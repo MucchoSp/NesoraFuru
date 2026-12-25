@@ -24,12 +24,26 @@ int main(int argc, char** argv) {
 			furu.SetRuleAnalyzer(dictionary);
 			if (furu.LoadVoice(argc > 3 ? argv[3] : "../../../NesoraYura.json") != 0)
 				throw std::runtime_error("声の読み込みに失敗しました。");
-			// 固定の 200 Hz を試聴するため、声側の音程補正を無効にする。
+			// ルールで生成した F0 をそのまま試聴するため、声側の音程補正を無効にする。
 			const auto text = furu.Synthesize("こんにちは、ねそらです。", false);
 			const auto kana = furu.SynthesizeAques("アメ'ガ/フル。", false);
-			if (text.empty() || kana.empty() ||
+			const auto sentence = furu.Synthesize("朝の光が窓から差し込んで、部屋が明るくなりました。", false);
+			// 同じ有核句を繰り返し、最後の休止でダウンステップが戻ることを試聴する。
+			const auto steps = furu.SynthesizeAques("ア'メガ/ア'メガ/ア'メガ、ア'メガ。", false);
+			// 同じ音素列で、核を 1、2、0（平板）の順に変える。
+			std::vector<double> accent;
+			for (const auto* phrase : {"ハ'シガ。", "ハシ'ガ。", "ハシガ。"}) {
+				const auto samples = furu.SynthesizeAques(phrase, false);
+				if (samples.empty()) throw std::runtime_error("アクセントの試聴音声を生成できませんでした。");
+				if (!accent.empty()) accent.insert(accent.end(), 48000 / 5, 0.0);
+				accent.insert(accent.end(), samples.begin(), samples.end());
+			}
+			if (text.empty() || kana.empty() || sentence.empty() || steps.empty() ||
 				!writeWavFile("RuleText.wav", text, 48000) ||
-				!writeWavFile("RuleKana.wav", kana, 48000))
+				!writeWavFile("RuleKana.wav", kana, 48000) ||
+				!writeWavFile("RuleSentence.wav", sentence, 48000) ||
+				!writeWavFile("RuleDownstep.wav", steps, 48000) ||
+				!writeWavFile("RuleAccent.wav", accent, 48000))
 				throw std::runtime_error("ルール韻律の WAV を出力できませんでした。");
 			return 0;
 		}

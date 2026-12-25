@@ -40,6 +40,9 @@ extern "C" {
     // ルール韻律（音素ごとの継続時間、アクセント・自然下降・ダウンステップ・マイクロプロソディ・語尾による F0、48 kHz）。HTS モデルは不要。
     int nesora_set_rule_analyzer(NesoraHandle* handle, const char* dictionary);
 
+    // UTF-8 のパスで prosody.json を指定する。失敗時は現在の解析器を維持する。
+    int nesora_set_rule_analyzer_from_file(NesoraHandle* handle, const char* dictionary, const char* prosody_path);
+
     // 声
     int nesora_load_voice(NesoraHandle* handle, const char* filepath);
     int nesora_load_voice_json(NesoraHandle* handle, const char* json);

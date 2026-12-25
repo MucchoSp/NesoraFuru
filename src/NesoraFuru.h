@@ -243,6 +243,9 @@ namespace nesora {
 		void SetRuleAnalyzer(const std::string& dictionary) {
 			analyzer = std::make_unique<NesoraAnalyzer>(dictionary, NesoraRuleProsodyGenerator{});
 		}
+		void SetRuleAnalyzer(const std::string& dictionary, const std::string& prosodyPath) {
+			analyzer = std::make_unique<NesoraAnalyzer>(dictionary, NesoraRuleProsodyGenerator(prosodyPath));
+		}
 		void SetSamplingFrequency(double smpl) {
 			samplingFrequency = smpl;
 		}

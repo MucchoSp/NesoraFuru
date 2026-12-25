@@ -7,6 +7,7 @@
 #endif
 
 #include "NesoraFuru.h"
+#include <filesystem>
 
 int main(int argc, char** argv) {
 #ifdef _WIN32
@@ -21,8 +22,16 @@ int main(int argc, char** argv) {
 		nesora::NesoraFuru furu;
 		if (argc >= 2 && std::string(argv[1]) == "--rule") {
 			const std::string dictionary = argc > 2 ? argv[2] : NesoraDirectory + "dictionaries\\open_jtalk_dic_utf_8-1.11";
-			furu.SetRuleAnalyzer(dictionary);
-			if (furu.LoadVoice(argc > 3 ? argv[3] : "../../../NesoraYura.json") != 0)
+			const std::string voice = argc > 3 ? argv[3] : "../../../NesoraYura.json";
+			const auto rules = argc > 4 ? std::filesystem::path(argv[4])
+			                            : std::filesystem::path(voice).parent_path() / "prosody.json";
+			if (argc > 4 || std::filesystem::exists(rules)) {
+				furu.SetRuleAnalyzer(dictionary, rules.u8string());
+				std::cout << "韻律設定: " << rules.u8string() << '\n';
+			} else {
+				furu.SetRuleAnalyzer(dictionary);
+			}
+			if (furu.LoadVoice(voice) != 0)
 				throw std::runtime_error("声の読み込みに失敗しました。");
 			// ルールで生成した F0 をそのまま試聴するため、声側の音程補正を無効にする。
 			const auto text = furu.Synthesize("こんにちは、ねそらです。", false);

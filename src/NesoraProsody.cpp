@@ -1,5 +1,6 @@
 #include "NesoraFuru.h"
 #include "NesoraProsody.h"
+#include "NesoraRuleSettings.h"
 
 #include <HTS_engine.h>
 #include <mecab.h>
@@ -412,103 +413,62 @@ namespace nesora {
                 throw std::invalid_argument("Speed must be between 0.25 and 4.0");
         }
 
-        // 初期値は ms。等速時の基本長と有声・無声の判定を同じ表で管理する。
-        struct PhoneRule {
-            std::string_view name;
-            double ms;
-            bool voiced;
-            double onsetSt = 0.0;  // 子音から同一モーラの母音に引き継ぐ補正量（半音）
-            double localSt = 0.0;  // 母音・撥音自体の短い変化（半音）
-        };
-
-        constexpr PhoneRule consonants[] = {
-            {"k", 55, false, 0.85}, {"ky", 65, false, 0.85}, {"kw", 65, false, 0.85},
-            {"g", 45, true, -0.45}, {"gy", 55, true, -0.45}, {"gw", 55, true, -0.45},
-            {"s", 85, false, 0.45}, {"sh", 90, false, 0.45},
-            {"z", 65, true, -0.25}, {"j", 70, true, -0.25},
-            {"t", 45, false, 0.85}, {"ty", 55, false, 0.85},
-            {"ch", 75, false, 0.65}, {"ts", 75, false, 0.65},
-            {"d", 40, true, -0.45}, {"dy", 50, true, -0.45},
-            {"n", 60, true}, {"ny", 70, true}, {"m", 60, true}, {"my", 70, true},
-            {"h", 65, false, 0.30}, {"hy", 70, false, 0.30},
-            {"f", 70, false, 0.45}, {"v", 60, true, -0.25},
-            {"p", 55, false, 0.85}, {"py", 65, false, 0.85},
-            {"b", 45, true, -0.45}, {"by", 55, true, -0.45},
-            {"r", 35, true}, {"ry", 45, true}, {"y", 45, true}, {"w", 45, true}
-        };
-
-        constexpr PhoneRule vowels[] = {
-            {"a", 100, true}, {"i", 85, true, 0.0, 0.25}, {"u", 85, true, 0.0, 0.20},
-            {"e", 95, true, 0.0, 0.06}, {"o", 100, true, 0.0, 0.04},
-            {"A", 100, false}, {"I", 85, false}, {"U", 85, false}, {"E", 95, false}, {"O", 100, false}
-        };
-
-        const PhoneRule& ConsonantRule(std::string_view name) {
-            for (const auto& rule : consonants)
+        const PhoneRule& ConsonantRule(const RuleProsodySettings& rules, std::string_view name) {
+            for (const auto& rule : rules.consonants)
                 if (name == rule.name) return rule;
             throw std::invalid_argument("Unsupported JPCommon phoneme: " + std::string(name));
         }
 
-        PhoneRule SpeechRule(const JPCommonLabelPhoneme& phone, double speed) {
-            constexpr double referenceMs = 50.0;
-            constexpr double compensation = 0.6;
-            constexpr double unvoicedScale = 0.65;
-            constexpr double phraseEndScale = 1.12;
-            constexpr double utteranceEndScale = 1.35;
-            constexpr double longVowelMs = 115.0;
-            constexpr double minVowelMs = 20.0;
-            constexpr double minConsonantMs = 30.0;
-
+        PhoneRule SpeechRule(const RuleProsodySettings& rules, const JPCommonLabelPhoneme& phone, double speed) {
             const std::string_view name = phone.phoneme;
-            if (name == "N") return {name, 110.0 / speed, true, 0.0, -0.30};
-            if (name == "cl") return {name, 95.0 / speed, false};
+            if (name == "N" || name == "cl") {
+                auto special = name == "N" ? rules.nasal : rules.closure;
+                special.ms /= speed;
+                return special;
+            }
 
-            for (const auto& vowel : vowels) {
+            for (const auto& vowel : rules.vowels) {
                 if (name != vowel.name) continue;
                 const auto& mora = *phone.up;
                 double ms = vowel.ms;
                 double onsetSt = 0.0;
                 double localSt = vowel.localSt;
                 if (std::string_view(mora.mora) == JPCOMMON_MORA_LONG_VOWEL) {
-                    ms = longVowelMs;
+                    ms = rules.longVowelMs;
                     localSt = 0.0;  // 長音の途中で母音を再発音しない。
                 } else {
                     // 同じモーラ内の子音だけを補償する。母音単独なら子音長は 0。
-                    const auto* consonant = mora.head == &phone ? nullptr : &ConsonantRule(mora.head->phoneme);
-                    ms -= ((consonant ? consonant->ms : 0.0) - referenceMs) * compensation;
+                    const auto* consonant = mora.head == &phone ? nullptr : &ConsonantRule(rules, mora.head->phoneme);
+                    ms -= ((consonant ? consonant->ms : 0.0) - rules.referenceMs) * rules.compensation;
                     if (consonant) onsetSt = consonant->onsetSt;
                 }
-                if (!vowel.voiced) ms *= unvoicedScale;
-                if (!phone.next) ms *= utteranceEndScale;
-                else if (mora.up->up->tail->tail == &mora) ms *= phraseEndScale;
-                return {name, (std::max)(minVowelMs, ms / speed), vowel.voiced, onsetSt, localSt};
+                if (!vowel.voiced) ms *= rules.unvoicedScale;
+                if (!phone.next) ms *= rules.utteranceEndScale;
+                else if (mora.up->up->tail->tail == &mora) ms *= rules.phraseEndScale;
+                return {name, (std::max)(rules.minVowelMs, ms / speed), vowel.voiced, onsetSt, localSt};
             }
 
             // 高速時も子音の開始・終了基準の制御点に時間を残す。
-            const auto& consonant = ConsonantRule(name);
-            return {name, (std::max)(minConsonantMs, consonant.ms / speed), consonant.voiced};
+            const auto& consonant = ConsonantRule(rules, name);
+            return {name, (std::max)(rules.minConsonantMs, consonant.ms / speed), consonant.voiced};
         }
 
         // 核とモーラ位置は 1 始まり。核 0 は平板型。
-        double AccentSemitones(std::size_t position, int nucleus) {
-            constexpr double high = 2.0;
-            constexpr double low = -2.0;
-            if (nucleus == 1) return position == 1 ? high : low;
-            if (position == 1) return low;
-            return nucleus == 0 || position <= static_cast<std::size_t>(nucleus) ? high : low;
+        double AccentSemitones(const RuleProsodySettings& rules, std::size_t position, int nucleus) {
+            if (nucleus == 1) return position == 1 ? rules.highSt : rules.lowSt;
+            if (position == 1) return rules.lowSt;
+            return nucleus == 0 || position <= static_cast<std::size_t>(nucleus) ? rules.highSt : rules.lowSt;
         }
 
         // 発話を通した自然下降。無音・休止の時間は除き、息継ぎ後も傾きを引き継ぐ。
-        void ApplyUtteranceDeclination(NesoraProsodyData& out) {
-            constexpr double semitonesPerSecond = 1.2;
-            constexpr double maxFall = 3.0;
+        void ApplyUtteranceDeclination(const RuleProsodySettings& rules, NesoraProsodyData& out) {
             std::size_t frames = 0;
             for (const auto& phrase : out.phrases)
                 frames += phrase.moras.back().end_frame - phrase.moras.front().begin_frame;
             if (frames < 2) return;
 
             // 基準音程を中心に、短い発話では下降幅を小さくする。
-            const double span = (std::min)(maxFall, frames * out.frame_seconds * semitonesPerSecond);
+            const double span = (std::min)(rules.maxDeclinationSt, frames * out.frame_seconds * rules.declinationStPerSecond);
             std::size_t elapsed = 0;
             for (const auto& phrase : out.phrases) {
                 const auto end = phrase.moras.back().end_frame;
@@ -530,23 +490,21 @@ namespace nesora {
         }
 
         // 直前に追加した有声音の入りだけを変え、中央のアクセント目標に戻す。
-        void ApplyMicroprosody(NesoraProsodyData& out, const PhoneRule& rule, std::size_t begin) {
-            constexpr double strength = 1.0;
-            constexpr double decaySeconds = 0.045;
-            constexpr double leadSeconds = 0.015;
-            if (!rule.voiced || (rule.onsetSt == 0.0 && rule.localSt == 0.0)) return;
+        void ApplyMicroprosody(const RuleProsodySettings& rules, NesoraProsodyData& out, const PhoneRule& rule, std::size_t begin) {
+            if (rules.strength == 0 || !rule.voiced || (rule.onsetSt == 0.0 && rule.localSt == 0.0)) return;
 
+            const double frameMs = out.frame_seconds * 1000.0;
             const auto half = (out.f0.size() - begin) / 2;
-            const auto decay = (std::min)(half, static_cast<std::size_t>(std::lround(decaySeconds / out.frame_seconds)));
+            const auto decay = (std::min)(half, static_cast<std::size_t>(std::lround(rules.decayMs / frameMs)));
             if (!decay) return;
 
             // 有声子音の末尾から滑らかに接続する。無声子音には F0 を与えない。
             if (rule.onsetSt != 0.0 && !out.phones.empty() && begin && out.f0[begin - 1] > 0.0) {
                 const auto available = begin - out.phones.back().begin_frame;
-                const auto lead = (std::min)(available, static_cast<std::size_t>(std::lround(leadSeconds / out.frame_seconds)));
+                const auto lead = (std::min)(available, static_cast<std::size_t>(std::lround(rules.leadMs / frameMs)));
                 for (std::size_t i = 1; i < lead; ++i) {
                     const double t = static_cast<double>(i) / lead;
-                    out.f0[begin - lead + i] *= std::exp2(strength * rule.onsetSt * SmoothStep(t) / 12.0);
+                    out.f0[begin - lead + i] *= std::exp2(rules.strength * rule.onsetSt * SmoothStep(t) / 12.0);
                 }
             }
 
@@ -554,16 +512,12 @@ namespace nesora {
                 const double t = static_cast<double>(i) / decay;
                 const double onset = rule.onsetSt * (1.0 - SmoothStep(t));
                 const double local = rule.localSt * SmoothStep(1.0 - std::abs(2.0 * t - 1.0));
-                out.f0[begin + i] *= std::exp2(strength * (onset + local) / 12.0);
+                out.f0[begin + i] *= std::exp2(rules.strength * (onset + local) / 12.0);
             }
         }
 
-        void ApplyAccentPitch(NesoraProsodyData& out) {
+        void ApplyAccentPitch(const RuleProsodySettings& rules, NesoraProsodyData& out) {
             // すべて半音単位。句内の下降は次の句頭で回復し、核による下降は息継ぎまで残る。
-            constexpr double fallPerMora = 0.5;
-            constexpr double maxPhraseFall = 1.5;
-            constexpr double downstepPerAccent = 0.8;
-            constexpr double maxDownstep = 2.4;
             double downstep = 0.0;
 
             // 音素長の確定後、各モーラの末尾音素（母音、N、cl）の中央を目標点とする。
@@ -574,7 +528,7 @@ namespace nesora {
                 const auto& phrase = out.phrases[i];
                 if (phrase.starts_breath_group) downstep = 0.0;
                 const auto count = phrase.moras.size();
-                const double step = count > 1 ? (std::min)(fallPerMora, maxPhraseFall / (count - 1)) : 0.0;
+                const double step = count > 1 ? (std::min)(rules.fallPerMoraSt, rules.maxPhraseFallSt / (count - 1)) : 0.0;
                 for (std::size_t j = 0; j < phrase.moras.size(); ++j) {
                     const auto& mora = phrase.moras[j];
                     while (phoneIndex < out.phones.size() && out.phones[phoneIndex].end_frame < mora.end_frame)
@@ -582,7 +536,7 @@ namespace nesora {
                     if (phoneIndex == out.phones.size() || out.phones[phoneIndex].end_frame != mora.end_frame)
                         throw std::logic_error("Mora does not end at a phone boundary");
                     const auto& tail = out.phones[phoneIndex];
-                    const double level = AccentSemitones(j + 1, phrase.nucleus) - downstep - step * j;
+                    const double level = AccentSemitones(rules, j + 1, phrase.nucleus) - downstep - step * j;
                     const PitchTarget target{(tail.begin_frame + tail.end_frame) / 2, level};
                     if (j == 0 && (i == 0 || phrase.starts_breath_group))
                         previous = {mora.begin_frame, target.semitones};
@@ -600,7 +554,7 @@ namespace nesora {
 
                 // 平板句では累積値を維持し、尾高を含む有核句の後だけ下げる。
                 if (phrase.nucleus > 0)
-                    downstep = (std::min)(maxDownstep, downstep + downstepPerAccent);
+                    downstep = (std::min)(rules.maxDownstepSt, downstep + rules.downstepPerAccentSt);
 
                 // 呼気段落の最後の目標点から母音末までは、その高さを保つ。
                 if (i + 1 == out.phrases.size() || out.phrases[i + 1].starts_breath_group) {
@@ -612,14 +566,12 @@ namespace nesora {
         }
 
         // 最後の有声母音または撥音の中央から、文の種類に応じた終点まで滑らかに動かす。
-        void ApplySentenceEnding(NesoraProsodyData& out, const JPCommonLabel& label) {
+        void ApplySentenceEnding(const RuleProsodySettings& rules, NesoraProsodyData& out, const JPCommonLabel& label) {
             constexpr std::string_view endingPhones = "aiueoN";
-            constexpr double questionRise = 4.5;
-            constexpr double statementFall = -2.0;
             if (!label.accent_tail) return;
             const auto* emotion = label.accent_tail->emotion;
             const bool question = emotion && std::string_view(emotion) == JPCOMMON_FLAG_QUESTION;
-            const double shift = question ? questionRise : statementFall;
+            const double shift = question ? rules.questionSt : rules.statementSt;
 
             // 「デ_ス」などは無声の末尾を飛ばす。休止を越えて前の句には戻らない。
             for (auto it = out.phones.rbegin(); it != out.phones.rend(); ++it) {
@@ -717,9 +669,7 @@ namespace nesora {
     NesoraProsodyData NesoraRuleProsodyGenerator::Analyze(const JPCommon& jp, double speed) const {
         CheckSpeed(speed);
         // 48 kHz、5 ms/フレーム。前後の無音と句読点の休止は話速によらず一定。
-        constexpr double silenceMs = 100.0;
-        constexpr double pauseMs = 180.0;
-        constexpr double baseHz = 200.0;
+        const auto& rules = *settings_;
         NesoraProsodyData out{0.005, 240, {}, {}, {}};
         if (!jp.head) return out;
         if (!jp.label) throw std::invalid_argument("JPCommon labels have not been generated");
@@ -728,25 +678,25 @@ namespace nesora {
         const double frameMs = 1000.0 * out.frame_seconds;
         double elapsedMs = 0.0;
         BuildSegments(*jp.label, out, [&](const JPCommonLabelPhoneme* phone) {
-            PhoneRule rule{"sil", silenceMs, false};
+            PhoneRule rule{"sil", rules.silenceMs, false};
             if (phone) {
                 if (std::string_view(phone->phoneme) == JPCOMMON_PHONEME_SHORT_PAUSE)
-                    rule = {"pau", pauseMs, false};
+                    rule = {"pau", rules.pauseMs, false};
                 else
-                    rule = SpeechRule(*phone, speed);
+                    rule = SpeechRule(rules, *phone, speed);
             }
             // 個別に長さを丸めず、累積終了時刻を丸めて発話全体のずれを抑える。
             elapsedMs += rule.ms;
             const auto end = static_cast<std::size_t>(std::llround(elapsedMs / frameMs));
             const auto frames = (std::max)(end, out.f0.size() + 1) - out.f0.size();
             const auto begin = out.f0.size();
-            out.f0.insert(out.f0.end(), frames, rule.voiced ? baseHz : 0.0);
-            ApplyMicroprosody(out, rule, begin);
+            out.f0.insert(out.f0.end(), frames, rule.voiced ? rules.baseHz : 0.0);
+            ApplyMicroprosody(rules, out, rule, begin);
             return frames;
         });
-        ApplyAccentPitch(out);
-        ApplyUtteranceDeclination(out);
-        ApplySentenceEnding(out, *jp.label);
+        ApplyAccentPitch(rules, out);
+        ApplyUtteranceDeclination(rules, out);
+        ApplySentenceEnding(rules, out, *jp.label);
         std::string error;
         if (!out.Validate(&error)) throw std::runtime_error(error);
         return out;

@@ -29,6 +29,7 @@ add_library(NesoraFuruLib SHARED
   src/NesoraFuru.cpp
   src/NesoraGenericClass.cpp
   src/NesoraProsody.cpp
+  src/NesoraRuleSettings.cpp
   src/NesoraSynthesize.cpp
   src/NesoraVoice.cpp
   src/NesoraCAPI.cpp)

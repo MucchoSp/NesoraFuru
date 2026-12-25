@@ -277,6 +277,29 @@ extern "C" int nesora_set_rule_analyzer(NesoraHandle* handle, const char* dictio
     }
 }
 
+extern "C" int nesora_set_rule_analyzer_from_file(NesoraHandle* handle, const char* dictionary, const char* prosody_path) {
+    ClearError();
+    if (!handle || !dictionary || !*dictionary || !prosody_path || !*prosody_path)
+        return SetError(NESORA_ERROR_INVALID_ARGUMENT, __func__, "辞書と韻律設定のパスを指定してください。");
+
+    try {
+        handle->engine.SetRuleAnalyzer(dictionary, prosody_path);
+        return NESORA_OK;
+    }
+    catch (const std::ios_base::failure& e) {
+        return SetError(NESORA_ERROR_FILE, __func__, e.what());
+    }
+    catch (const std::invalid_argument& e) {
+        return SetError(NESORA_ERROR_JSON, __func__, e.what());
+    }
+    catch (const std::runtime_error& e) {
+        return SetError(NESORA_ERROR_DICTIONARY, __func__, e.what());
+    }
+    catch (...) {
+        return SetError(NESORA_ERROR_UNKNOWN, __func__, "韻律設定を読み込めませんでした。");
+    }
+}
+
 // 声
 extern "C" int nesora_load_voice(NesoraHandle* handle, const char* json) {
     ClearError();

@@ -2,6 +2,7 @@
 // Copyright (c) MucchoSP. All right reserved.
 #pragma once
 
+#include <cstdio>
 #include <jpcommon.h>
 #include <memory>
 
@@ -45,10 +46,17 @@ namespace nesora {
 		bool Validate(std::string* error = nullptr) const;
 	};
 
+	struct RuleProsodySettings;
+
 	// JPCommon_make_label 済みの発話を、HTS モデルなしで韻律に変換する。
 	class NesoraRuleProsodyGenerator {
 	public:
+		NesoraRuleProsodyGenerator();
+		explicit NesoraRuleProsodyGenerator(const std::string& prosodyPath);
 		NesoraProsodyData Analyze(const JPCommon& jp, double speed = 1.0) const;
+
+	private:
+		std::shared_ptr<const RuleProsodySettings> settings_;
 	};
 
 	using NesorRuleaProsodyGenerater = NesoraRuleProsodyGenerator;

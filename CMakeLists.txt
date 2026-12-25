@@ -41,7 +41,6 @@ set(open_jtalk_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/lib/open_jtalk/src")
 target_include_directories(NesoraFuruLib
   PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/lib/hts_engine_API/src/include"
     "${open_jtalk_source_dir}/jpcommon"
     "${open_jtalk_source_dir}/mecab/src"

@@ -1,4 +1,5 @@
 #include "NesoraFuru.h"
+#include "NesoraProsody.h"
 
 #include <HTS_engine.h>
 #include <mecab.h>
@@ -348,8 +349,19 @@ namespace nesora {
             throw std::runtime_error("Cannot load HTS voice: " + voice);
         if (std::strcmp(HTS_Engine_get_fullcontext_label_format(&state_->engine), "HTS_TTS_JPN") != 0)
             throw std::invalid_argument("Expected a Japanese HTS_TTS_JPN voice");
+        nowAnalyzer = Analyzer::HTS;
         return 0;
     }
+
+    int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const NesorRuleaProsodyGenerater& voice) {
+        if (!Mecab_load(&state_->mecab, dictionary.c_str()))
+            throw std::runtime_error("Cannot load Open JTalk dictionary: " + dictionary);
+
+        ruleAnalyzer = voice;
+        nowAnalyzer = Analyzer::NESORA_RULE;
+        return 0;
+    }
+
 
 
     NesoraProsodyData NesoraAnalyzer::Analyze(const std::string& utf8, double speed) {
@@ -393,6 +405,15 @@ namespace nesora {
     }
 
     NesoraProsodyData NesoraAnalyzer::Synthesize(double speed) {
+        if (nowAnalyzer == Analyzer::HTS)
+            return SynthesizeHTS(speed);
+        if (nowAnalyzer == Analyzer::NONE)
+            return {};
+
+        return ruleAnalyzer.Analyze(&s.jp, speed);
+    }
+
+    NesoraProsodyData NesoraAnalyzer::SynthesizeHTS(double speed) {
         if (!std::isfinite(speed) || speed < 0.25 || speed > 4.0)
             throw std::invalid_argument("Sample supports speed from 0.25 to 4.0");
         auto& s = *state_;
@@ -448,6 +469,17 @@ namespace nesora {
         return out;
     }
 
+
+
+
+
+
+
+
+
+    NesoraProsodyData NesorRuleaProsodyGenerater::Analyze(const JPCommon& jp, double speed = 1.0) {
+
+    }
 
 
 } // namespace NesoraFuru

@@ -37,7 +37,7 @@ extern "C" {
     // 辞書・韻律モデル
     int nesora_set_openjtalk_analyzer(NesoraHandle* handle, const char* dictionary, const char* model);
 
-    // ルール韻律（音素ごとの継続時間、アクセント・自然下降・ダウンステップ・語尾による F0、48 kHz）。HTS モデルは不要。
+    // ルール韻律（音素ごとの継続時間、アクセント・自然下降・ダウンステップ・マイクロプロソディ・語尾による F0、48 kHz）。HTS モデルは不要。
     int nesora_set_rule_analyzer(NesoraHandle* handle, const char* dictionary);
 
     // 声

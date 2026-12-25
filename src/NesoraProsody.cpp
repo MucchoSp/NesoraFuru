@@ -417,22 +417,29 @@ namespace nesora {
             std::string_view name;
             double ms;
             bool voiced;
+            double onsetSt = 0.0;  // 子音から同一モーラの母音に引き継ぐ補正量（半音）
+            double localSt = 0.0;  // 母音・撥音自体の短い変化（半音）
         };
 
         constexpr PhoneRule consonants[] = {
-            {"k", 55, false}, {"ky", 65, false}, {"kw", 65, false},
-            {"g", 45, true},  {"gy", 55, true},  {"gw", 55, true},
-            {"s", 85, false}, {"sh", 90, false}, {"z", 65, true}, {"j", 70, true},
-            {"t", 45, false}, {"ty", 55, false}, {"ch", 75, false}, {"ts", 75, false},
-            {"d", 40, true},  {"dy", 50, true},
-            {"n", 60, true},  {"ny", 70, true},  {"m", 60, true}, {"my", 70, true},
-            {"h", 65, false}, {"hy", 70, false}, {"f", 70, false}, {"v", 60, true},
-            {"p", 55, false}, {"py", 65, false}, {"b", 45, true}, {"by", 55, true},
-            {"r", 35, true},  {"ry", 45, true},  {"y", 45, true}, {"w", 45, true}
+            {"k", 55, false, 0.85}, {"ky", 65, false, 0.85}, {"kw", 65, false, 0.85},
+            {"g", 45, true, -0.45}, {"gy", 55, true, -0.45}, {"gw", 55, true, -0.45},
+            {"s", 85, false, 0.45}, {"sh", 90, false, 0.45},
+            {"z", 65, true, -0.25}, {"j", 70, true, -0.25},
+            {"t", 45, false, 0.85}, {"ty", 55, false, 0.85},
+            {"ch", 75, false, 0.65}, {"ts", 75, false, 0.65},
+            {"d", 40, true, -0.45}, {"dy", 50, true, -0.45},
+            {"n", 60, true}, {"ny", 70, true}, {"m", 60, true}, {"my", 70, true},
+            {"h", 65, false, 0.30}, {"hy", 70, false, 0.30},
+            {"f", 70, false, 0.45}, {"v", 60, true, -0.25},
+            {"p", 55, false, 0.85}, {"py", 65, false, 0.85},
+            {"b", 45, true, -0.45}, {"by", 55, true, -0.45},
+            {"r", 35, true}, {"ry", 45, true}, {"y", 45, true}, {"w", 45, true}
         };
 
         constexpr PhoneRule vowels[] = {
-            {"a", 100, true}, {"i", 85, true}, {"u", 85, true}, {"e", 95, true}, {"o", 100, true},
+            {"a", 100, true}, {"i", 85, true, 0.0, 0.25}, {"u", 85, true, 0.0, 0.20},
+            {"e", 95, true, 0.0, 0.06}, {"o", 100, true, 0.0, 0.04},
             {"A", 100, false}, {"I", 85, false}, {"U", 85, false}, {"E", 95, false}, {"O", 100, false}
         };
 
@@ -453,24 +460,28 @@ namespace nesora {
             constexpr double minConsonantMs = 30.0;
 
             const std::string_view name = phone.phoneme;
-            if (name == "N") return {name, 110.0 / speed, true};
+            if (name == "N") return {name, 110.0 / speed, true, 0.0, -0.30};
             if (name == "cl") return {name, 95.0 / speed, false};
 
             for (const auto& vowel : vowels) {
                 if (name != vowel.name) continue;
                 const auto& mora = *phone.up;
                 double ms = vowel.ms;
+                double onsetSt = 0.0;
+                double localSt = vowel.localSt;
                 if (std::string_view(mora.mora) == JPCOMMON_MORA_LONG_VOWEL) {
                     ms = longVowelMs;
+                    localSt = 0.0;  // 長音の途中で母音を再発音しない。
                 } else {
                     // 同じモーラ内の子音だけを補償する。母音単独なら子音長は 0。
-                    const double onset = mora.head == &phone ? 0.0 : ConsonantRule(mora.head->phoneme).ms;
-                    ms -= (onset - referenceMs) * compensation;
+                    const auto* consonant = mora.head == &phone ? nullptr : &ConsonantRule(mora.head->phoneme);
+                    ms -= ((consonant ? consonant->ms : 0.0) - referenceMs) * compensation;
+                    if (consonant) onsetSt = consonant->onsetSt;
                 }
                 if (!vowel.voiced) ms *= unvoicedScale;
                 if (!phone.next) ms *= utteranceEndScale;
                 else if (mora.up->up->tail->tail == &mora) ms *= phraseEndScale;
-                return {name, (std::max)(minVowelMs, ms / speed), vowel.voiced};
+                return {name, (std::max)(minVowelMs, ms / speed), vowel.voiced, onsetSt, localSt};
             }
 
             // 高速時も子音の開始・終了基準の制御点に時間を残す。
@@ -516,6 +527,35 @@ namespace nesora {
 
         double SmoothStep(double t) {
             return t * t * (3.0 - 2.0 * t);
+        }
+
+        // 直前に追加した有声音の入りだけを変え、中央のアクセント目標に戻す。
+        void ApplyMicroprosody(NesoraProsodyData& out, const PhoneRule& rule, std::size_t begin) {
+            constexpr double strength = 1.0;
+            constexpr double decaySeconds = 0.045;
+            constexpr double leadSeconds = 0.015;
+            if (!rule.voiced || (rule.onsetSt == 0.0 && rule.localSt == 0.0)) return;
+
+            const auto half = (out.f0.size() - begin) / 2;
+            const auto decay = (std::min)(half, static_cast<std::size_t>(std::lround(decaySeconds / out.frame_seconds)));
+            if (!decay) return;
+
+            // 有声子音の末尾から滑らかに接続する。無声子音には F0 を与えない。
+            if (rule.onsetSt != 0.0 && !out.phones.empty() && begin && out.f0[begin - 1] > 0.0) {
+                const auto available = begin - out.phones.back().begin_frame;
+                const auto lead = (std::min)(available, static_cast<std::size_t>(std::lround(leadSeconds / out.frame_seconds)));
+                for (std::size_t i = 1; i < lead; ++i) {
+                    const double t = static_cast<double>(i) / lead;
+                    out.f0[begin - lead + i] *= std::exp2(strength * rule.onsetSt * SmoothStep(t) / 12.0);
+                }
+            }
+
+            for (std::size_t i = 0; i < decay; ++i) {
+                const double t = static_cast<double>(i) / decay;
+                const double onset = rule.onsetSt * (1.0 - SmoothStep(t));
+                const double local = rule.localSt * SmoothStep(1.0 - std::abs(2.0 * t - 1.0));
+                out.f0[begin + i] *= std::exp2(strength * (onset + local) / 12.0);
+            }
         }
 
         void ApplyAccentPitch(NesoraProsodyData& out) {
@@ -699,7 +739,9 @@ namespace nesora {
             elapsedMs += rule.ms;
             const auto end = static_cast<std::size_t>(std::llround(elapsedMs / frameMs));
             const auto frames = (std::max)(end, out.f0.size() + 1) - out.f0.size();
+            const auto begin = out.f0.size();
             out.f0.insert(out.f0.end(), frames, rule.voiced ? baseHz : 0.0);
+            ApplyMicroprosody(out, rule, begin);
             return frames;
         });
         ApplyAccentPitch(out);

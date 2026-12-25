@@ -28,6 +28,7 @@ int main(int argc, char** argv) {
 			const auto text = furu.Synthesize("こんにちは、ねそらです。", false);
 			const auto kana = furu.SynthesizeAques("アメ'ガ/フル。", false);
 			const auto sentence = furu.Synthesize("朝の光が窓から差し込んで、部屋が明るくなりました。", false);
+			const auto micro = furu.SynthesizeAques("カガカガ/タダタダ、キギキギ/タンタン。", false);
 			// 文末記号だけを変えて語尾の下降・上昇を比較する。
 			const auto statement = furu.Synthesize("明日は雨。", false);
 			const auto question = furu.Synthesize("明日は雨？", false);
@@ -42,7 +43,8 @@ int main(int argc, char** argv) {
 				accent.insert(accent.end(), samples.begin(), samples.end());
 			}
 			if (text.empty() || kana.empty() || sentence.empty() || steps.empty() ||
-				statement.empty() || question.empty() ||
+				statement.empty() || question.empty() || micro.empty() ||
+				!writeWavFile("RuleMicro.wav", micro, 48000) ||
 				!writeWavFile("RuleStatement.wav", statement, 48000) ||
 				!writeWavFile("RuleQuestion.wav", question, 48000) ||
 				!writeWavFile("RuleText.wav", text, 48000) ||

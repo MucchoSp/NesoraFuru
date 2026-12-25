@@ -67,6 +67,7 @@ namespace nesora {
             std::string pronunciation;
             for (std::size_t i = 0; i < input.size();) {
                 char32_t c = input[i++];
+                if (c == U'?') c = U'？';
                 if (c == U'\'') {
                     if (!count || nucleus) throw std::invalid_argument("Misplaced accent mark");
                     nucleus = count;
@@ -513,6 +514,10 @@ namespace nesora {
             double semitones;
         };
 
+        double SmoothStep(double t) {
+            return t * t * (3.0 - 2.0 * t);
+        }
+
         void ApplyAccentPitch(NesoraProsodyData& out) {
             // すべて半音単位。句内の下降は次の句頭で回復し、核による下降は息継ぎまで残る。
             constexpr double fallPerMora = 0.5;
@@ -546,7 +551,7 @@ namespace nesora {
                     for (auto f = previous.frame; f < target.frame; ++f) {
                         if (out.f0[f] == 0.0) continue;
                         const double t = double(f - previous.frame) / double(target.frame - previous.frame);
-                        const double weight = t * t * (3.0 - 2.0 * t);
+                        const double weight = SmoothStep(t);
                         const double st = previous.semitones + weight * (target.semitones - previous.semitones);
                         out.f0[f] *= std::exp2(st / 12.0);
                     }
@@ -563,6 +568,34 @@ namespace nesora {
                     for (auto f = previous.frame; f < phrase.moras.back().end_frame; ++f)
                         out.f0[f] *= ratio;
                 }
+            }
+        }
+
+        // 最後の有声母音または撥音の中央から、文の種類に応じた終点まで滑らかに動かす。
+        void ApplySentenceEnding(NesoraProsodyData& out, const JPCommonLabel& label) {
+            constexpr std::string_view endingPhones = "aiueoN";
+            constexpr double questionRise = 4.5;
+            constexpr double statementFall = -2.0;
+            if (!label.accent_tail) return;
+            const auto* emotion = label.accent_tail->emotion;
+            const bool question = emotion && std::string_view(emotion) == JPCOMMON_FLAG_QUESTION;
+            const double shift = question ? questionRise : statementFall;
+
+            // 「デ_ス」などは無声の末尾を飛ばす。休止を越えて前の句には戻らない。
+            for (auto it = out.phones.rbegin(); it != out.phones.rend(); ++it) {
+                if (it->text == JPCOMMON_PHONEME_SHORT_PAUSE) break;
+                if (it->text.size() != 1 || endingPhones.find(it->text[0]) == std::string_view::npos)
+                    continue;
+                const auto center = (it->begin_frame + it->end_frame) / 2;
+                const auto last = it->end_frame - 1;
+                if (last <= center) return;
+                // 中央の高さを起点にし、後続する無声モーラへの補間で向きが逆転するのを防ぐ。
+                const double startHz = out.f0[center];
+                for (auto f = center + 1; f <= last; ++f) {
+                    const double t = static_cast<double>(f - center) / (last - center);
+                    out.f0[f] = startHz * std::exp2(shift * SmoothStep(t) / 12.0);
+                }
+                return;
             }
         }
 
@@ -671,6 +704,7 @@ namespace nesora {
         });
         ApplyAccentPitch(out);
         ApplyUtteranceDeclination(out);
+        ApplySentenceEnding(out, *jp.label);
         std::string error;
         if (!out.Validate(&error)) throw std::runtime_error(error);
         return out;

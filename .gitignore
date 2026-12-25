@@ -27,6 +27,7 @@ build/
 
 # 作業用フォルダ
 work/
+tests/
 
 
 # CLion

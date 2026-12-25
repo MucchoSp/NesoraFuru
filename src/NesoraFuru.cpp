@@ -104,6 +104,9 @@ namespace nesora {
 	}
 
     std::vector<double> NesoraFuru::SynthesizeFromProsody(NesoraProsodyData prosody, bool adjustPitch) {
+        if (prosody.phones.empty()) return {};
+        if (std::abs(prosody.frame_seconds * samplingFrequency - prosody.frame_size) > 1e-6)
+            throw std::invalid_argument("Prosody and output sampling rates differ");
         return voice.GenerateSynthesizeVector(prosody, adjustPitch).SynthesizeFormant().MakeVoiceWave(samplingFrequency);
     }
 

@@ -260,6 +260,23 @@ extern "C" int nesora_set_openjtalk_analyzer(NesoraHandle* handle, const char* d
     }
 }
 
+extern "C" int nesora_set_rule_analyzer(NesoraHandle* handle, const char* dictionary) {
+    ClearError();
+    if (!handle || !dictionary)
+        return SetError(NESORA_ERROR_INVALID_ARGUMENT, __func__, "引数がNULLだよ。");
+
+    try {
+        handle->engine.SetRuleAnalyzer(dictionary);
+        return NESORA_OK;
+    }
+    catch (const std::exception& e) {
+        return SetError(NESORA_ERROR_DICTIONARY, __func__, e.what());
+    }
+    catch (...) {
+        return SetError(NESORA_ERROR_UNKNOWN, __func__, "不明なエラーが発生しました。");
+    }
+}
+
 // 声
 extern "C" int nesora_load_voice(NesoraHandle* handle, const char* json) {
     ClearError();

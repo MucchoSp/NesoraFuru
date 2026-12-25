@@ -3,7 +3,7 @@
 #pragma once
 
 #include <jpcommon.h>
-#include <jpcommon_rule_utf_8.h>
+#include <memory>
 
 #include <fstream>
 #include <cmath>
@@ -45,41 +45,24 @@ namespace nesora {
 		bool Validate(std::string* error = nullptr) const;
 	};
 
-
-
-
-
-
-
-
-
-	// 音諳の韻律生成器
-	class NesorRuleaProsodyGenerater {
+	// JPCommon_make_label 済みの発話を、HTS モデルなしで韻律に変換する。
+	class NesoraRuleProsodyGenerator {
 	public:
-
-		NesorRuleaProsodyGenerater() = default;
-		~NesorRuleaProsodyGenerater() = default;
-
-		int SetAnalyzer(const std::string& modelPath);
-
-		NesoraProsodyData Analyze(const JPCommon& jp, double speed = 1.0);
-
-	private:
-		
+		NesoraProsodyData Analyze(const JPCommon& jp, double speed = 1.0) const;
 	};
 
-
-
+	using NesorRuleaProsodyGenerater = NesoraRuleProsodyGenerator;
 
 	// OpenJTalkとのやり取り
 	class NesoraAnalyzer {
 	public:
 
 		NesoraAnalyzer(const std::string& dictionary, const std::string& voice);
+		NesoraAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator);
 		~NesoraAnalyzer();
 
 		int SetAnalyzer(const std::string& dictionary, const std::string& voice);
-		int SetAnalyzer(const std::string& dictionary, const NesorRuleaProsodyGenerater& voice);
+		int SetAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator);
 
 		NesoraProsodyData Analyze(const std::string& script, double speed = 1.0);
 		NesoraProsodyData AnalyzeAques(const std::string& kana, double speed = 1.0);
@@ -91,13 +74,13 @@ namespace nesora {
 		struct State;
 		std::unique_ptr<State> state_;
 
-		NesorRuleaProsodyGenerater ruleAnalyzer;
+		NesoraRuleProsodyGenerator ruleAnalyzer;
 
 		enum class Analyzer {
 			NONE,
 			HTS,
 			NESORA_RULE
-		} nowAnalyzer;
+		} nowAnalyzer = Analyzer::NONE;
 
 	};
 

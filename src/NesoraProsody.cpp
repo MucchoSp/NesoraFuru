@@ -16,6 +16,7 @@
 #include <njd_set_long_vowel.h>
 #include <njd2jpcommon.h>
 
+#include <algorithm>
 #include <codecvt>
 #include <cstdlib>
 #include <locale>
@@ -311,6 +312,10 @@ namespace nesora {
             JPCommon_initialize(&jp);
             HTS_Engine_initialize(&engine);
         }
+        void LoadDictionary(const std::string& dictionary) {
+            if (!Mecab_load(&mecab, dictionary.c_str()))
+                throw std::runtime_error("Cannot load Open JTalk dictionary: " + dictionary);
+        }
         ~State() {
             HTS_Engine_refresh(&engine);  // 1.10 の clear は発話バッファを解放しない
             HTS_Engine_clear(&engine);
@@ -328,41 +333,36 @@ namespace nesora {
 
 	NesoraAnalyzer::~NesoraAnalyzer() = default;
 
-	NesoraAnalyzer::NesoraAnalyzer(const std::string& dictionary, const std::string& voice)
-        : state_(std::make_unique<State>()) {
-        if (!Mecab_load(&state_->mecab, dictionary.c_str()))
-            throw std::runtime_error("Cannot load Open JTalk dictionary: " + dictionary);
-        std::string path = voice;
-        char* models[] = { path.data() };  // hts_engine 1.10 takes char**
-        if (!HTS_Engine_load(&state_->engine, models, 1))
-            throw std::runtime_error("Cannot load HTS voice: " + voice);
-        if (std::strcmp(HTS_Engine_get_fullcontext_label_format(&state_->engine), "HTS_TTS_JPN") != 0)
-            throw std::invalid_argument("Expected a Japanese HTS_TTS_JPN voice");
+    NesoraAnalyzer::NesoraAnalyzer(const std::string& dictionary, const std::string& voice) {
+        SetAnalyzer(dictionary, voice);
+    }
+
+    NesoraAnalyzer::NesoraAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator) {
+        SetAnalyzer(dictionary, generator);
     }
 
     int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const std::string& voice) {
-        if (!Mecab_load(&state_->mecab, dictionary.c_str()))
-            throw std::runtime_error("Cannot load Open JTalk dictionary: " + dictionary);
+        auto next = std::make_unique<State>();
+        next->LoadDictionary(dictionary);
         std::string path = voice;
         char* models[] = { path.data() };  // hts_engine 1.10 takes char**
-        if (!HTS_Engine_load(&state_->engine, models, 1))
+        if (!HTS_Engine_load(&next->engine, models, 1))
             throw std::runtime_error("Cannot load HTS voice: " + voice);
-        if (std::strcmp(HTS_Engine_get_fullcontext_label_format(&state_->engine), "HTS_TTS_JPN") != 0)
+        if (std::strcmp(HTS_Engine_get_fullcontext_label_format(&next->engine), "HTS_TTS_JPN") != 0)
             throw std::invalid_argument("Expected a Japanese HTS_TTS_JPN voice");
+        state_ = std::move(next);
         nowAnalyzer = Analyzer::HTS;
         return 0;
     }
 
-    int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const NesorRuleaProsodyGenerater& voice) {
-        if (!Mecab_load(&state_->mecab, dictionary.c_str()))
-            throw std::runtime_error("Cannot load Open JTalk dictionary: " + dictionary);
-
-        ruleAnalyzer = voice;
+    int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator) {
+        auto next = std::make_unique<State>();
+        next->LoadDictionary(dictionary);
+        ruleAnalyzer = generator;
+        state_ = std::move(next);
         nowAnalyzer = Analyzer::NESORA_RULE;
         return 0;
     }
-
-
 
     NesoraProsodyData NesoraAnalyzer::Analyze(const std::string& utf8, double speed) {
         // 1 回につき有効な UTF-8 の短い発話を入力する。
@@ -396,6 +396,7 @@ namespace nesora {
         state_->reset_utterance();
         aqkana::parse(state_->jp, kana);
         auto out = Synthesize(speed);
+        if (nowAnalyzer == Analyzer::NESORA_RULE) return out;
         // 入力で無声化を指定した母音は、その区間の F0 も無声とする。
         for (const auto& p : out.phones) {
             if (p.text == "I" || p.text == "U")
@@ -404,26 +405,128 @@ namespace nesora {
         return out;
     }
 
+    namespace {
+        void CheckSpeed(double speed) {
+            if (!std::isfinite(speed) || speed < 0.25 || speed > 4.0)
+                throw std::invalid_argument("Speed must be between 0.25 and 4.0");
+        }
+
+        // 初期値は ms。等速時の基本長と有声・無声の判定を同じ表で管理する。
+        struct PhoneRule {
+            std::string_view name;
+            double ms;
+            bool voiced;
+        };
+
+        constexpr PhoneRule consonants[] = {
+            {"k", 55, false}, {"ky", 65, false}, {"kw", 65, false},
+            {"g", 45, true},  {"gy", 55, true},  {"gw", 55, true},
+            {"s", 85, false}, {"sh", 90, false}, {"z", 65, true}, {"j", 70, true},
+            {"t", 45, false}, {"ty", 55, false}, {"ch", 75, false}, {"ts", 75, false},
+            {"d", 40, true},  {"dy", 50, true},
+            {"n", 60, true},  {"ny", 70, true},  {"m", 60, true}, {"my", 70, true},
+            {"h", 65, false}, {"hy", 70, false}, {"f", 70, false}, {"v", 60, true},
+            {"p", 55, false}, {"py", 65, false}, {"b", 45, true}, {"by", 55, true},
+            {"r", 35, true},  {"ry", 45, true},  {"y", 45, true}, {"w", 45, true}
+        };
+
+        constexpr PhoneRule vowels[] = {
+            {"a", 100, true}, {"i", 85, true}, {"u", 85, true}, {"e", 95, true}, {"o", 100, true},
+            {"A", 100, false}, {"I", 85, false}, {"U", 85, false}, {"E", 95, false}, {"O", 100, false}
+        };
+
+        const PhoneRule& ConsonantRule(std::string_view name) {
+            for (const auto& rule : consonants)
+                if (name == rule.name) return rule;
+            throw std::invalid_argument("Unsupported JPCommon phoneme: " + std::string(name));
+        }
+
+        PhoneRule SpeechRule(const JPCommonLabelPhoneme& phone, double speed) {
+            constexpr double referenceMs = 50.0;
+            constexpr double compensation = 0.6;
+            constexpr double unvoicedScale = 0.65;
+            constexpr double phraseEndScale = 1.12;
+            constexpr double utteranceEndScale = 1.35;
+            constexpr double longVowelMs = 115.0;
+            constexpr double minVowelMs = 20.0;
+            constexpr double minConsonantMs = 30.0;
+
+            const std::string_view name = phone.phoneme;
+            if (name == "N") return {name, 110.0 / speed, true};
+            if (name == "cl") return {name, 95.0 / speed, false};
+
+            for (const auto& vowel : vowels) {
+                if (name != vowel.name) continue;
+                const auto& mora = *phone.up;
+                double ms = vowel.ms;
+                if (std::string_view(mora.mora) == JPCOMMON_MORA_LONG_VOWEL) {
+                    ms = longVowelMs;
+                } else {
+                    // 同じモーラ内の子音だけを補償する。母音単独なら子音長は 0。
+                    const double onset = mora.head == &phone ? 0.0 : ConsonantRule(mora.head->phoneme).ms;
+                    ms -= (onset - referenceMs) * compensation;
+                }
+                if (!vowel.voiced) ms *= unvoicedScale;
+                if (!phone.next) ms *= utteranceEndScale;
+                else if (mora.up->up->tail->tail == &mora) ms *= phraseEndScale;
+                return {name, (std::max)(minVowelMs, ms / speed), vowel.voiced};
+            }
+
+            // 高速時も子音の開始・終了基準の制御点に時間を残す。
+            const auto& consonant = ConsonantRule(name);
+            return {name, (std::max)(minConsonantMs, consonant.ms / speed), consonant.voiced};
+        }
+
+        // ラベル列の両端の sil は音素リストに含まれない。pau はモーラに属さない。
+        template<class Duration>
+        void BuildSegments(const JPCommonLabel& label, NesoraProsodyData& out, Duration duration) {
+            const auto* phone = label.phoneme_head;
+            std::size_t frame = 0;
+            for (int i = 0; i < label.size; ++i) {
+                const bool edge = i == 0 || i == label.size - 1;
+                if (!edge && !phone)
+                    throw std::runtime_error("Missing JPCommon phoneme");
+                const char* text = edge ? "sil" : phone->phoneme;
+                const auto begin = frame;
+                frame += duration(edge ? nullptr : phone);
+                out.phones.push_back({text, begin, frame});
+                if (edge) continue;
+
+                if (const auto* mora = phone->up) {
+                    const auto* phrase = mora->up->up;
+                    if (phone == phrase->head->head->head)
+                        out.phrases.push_back({phrase->accent, phrase == phrase->up->head, {}});
+                    auto& moras = out.phrases.back().moras;
+                    if (phone == mora->head)
+                        moras.push_back({mora->mora, begin, frame});
+                    else
+                        moras.back().end_frame = frame;
+                }
+                phone = phone->next;
+            }
+            if (phone || frame != out.f0.size())
+                throw std::runtime_error("Phone durations and F0 length disagree");
+        }
+    }
+
     NesoraProsodyData NesoraAnalyzer::Synthesize(double speed) {
+        auto& jp = state_->jp;
+        if (jp.head) JPCommon_make_label(&jp);
+        if (nowAnalyzer == Analyzer::NESORA_RULE)
+            return ruleAnalyzer.Analyze(jp, speed);
         if (nowAnalyzer == Analyzer::HTS)
             return SynthesizeHTS(speed);
-        if (nowAnalyzer == Analyzer::NONE)
-            return {};
-
-        return ruleAnalyzer.Analyze(&s.jp, speed);
+        throw std::logic_error("No prosody generator selected");
     }
 
     NesoraProsodyData NesoraAnalyzer::SynthesizeHTS(double speed) {
-        if (!std::isfinite(speed) || speed < 0.25 || speed > 4.0)
-            throw std::invalid_argument("Sample supports speed from 0.25 to 4.0");
+        CheckSpeed(speed);
         auto& s = *state_;
         auto* engine = &s.engine;
         NesoraProsodyData out{};
         out.frame_seconds = static_cast<double>(HTS_Engine_get_fperiod(engine))
                         / HTS_Engine_get_sampling_frequency(engine);
         out.frame_size = HTS_Engine_get_fperiod(engine);
-        if (!s.jp.head) return out;
-        JPCommon_make_label(&s.jp);
         const int count = JPCommon_get_label_size(&s.jp);
         if (count <= 2) return out;
 
@@ -438,48 +541,48 @@ namespace nesora {
             out.f0.push_back(lf0 == HTS_NODATA ? 0.0 : std::exp(lf0));
         }
 
-        // 1 ラベル = 1 音素。ラベル列の両端には sil が追加される。
-        auto* phone = s.jp.label->phoneme_head;
         const auto states_per_phone = HTS_Engine_get_nstate(engine);
-        std::size_t frame = 0, state = 0;
-        for (int i = 0; i < count; ++i) {
-            const auto begin = frame;
+        std::size_t state = 0;
+        BuildSegments(*s.jp.label, out, [&](const JPCommonLabelPhoneme*) {
+            std::size_t frames = 0;
             for (std::size_t j = 0; j < states_per_phone; ++j)
-                frame += HTS_Engine_get_state_duration(engine, state++);
-            if (i == 0 || i == count - 1) {
-                out.phones.push_back({ "sil", begin, frame });
-                continue;
-            }
-            out.phones.push_back({ phone->phoneme, begin, frame });
-            auto* mora = phone->up;   // pau には所属モーラがない
-            if (mora) {
-                auto* phrase = mora->up->up;
-                if (phone == phrase->head->head->head)
-                    out.phrases.push_back({ phrase->accent, phrase == phrase->up->head,{} });
-                auto& moras = out.phrases.back().moras;
-                if (phone == mora->head)
-                    moras.push_back({ mora->mora, begin, frame });
-                else
-                    moras.back().end_frame = frame;
-            }
-            phone = phone->next;
-        }
-        if (frame != frame_count)
-            throw std::runtime_error("Phone durations and F0 length disagree");
+                frames += HTS_Engine_get_state_duration(engine, state++);
+            return frames;
+        });
         return out;
     }
 
+    NesoraProsodyData NesoraRuleProsodyGenerator::Analyze(const JPCommon& jp, double speed) const {
+        CheckSpeed(speed);
+        // 48 kHz、5 ms/フレーム。前後の無音と句読点の休止は話速によらず一定。
+        constexpr double silenceMs = 100.0;
+        constexpr double pauseMs = 180.0;
+        constexpr double voicedHz = 200.0;
+        NesoraProsodyData out{0.005, 240, {}, {}, {}};
+        if (!jp.head) return out;
+        if (!jp.label) throw std::invalid_argument("JPCommon labels have not been generated");
+        if (jp.label->size <= 2) return out;
 
-
-
-
-
-
-
-
-    NesoraProsodyData NesorRuleaProsodyGenerater::Analyze(const JPCommon& jp, double speed = 1.0) {
-
+        const double frameMs = 1000.0 * out.frame_seconds;
+        double elapsedMs = 0.0;
+        BuildSegments(*jp.label, out, [&](const JPCommonLabelPhoneme* phone) {
+            PhoneRule rule{"sil", silenceMs, false};
+            if (phone) {
+                if (std::string_view(phone->phoneme) == JPCOMMON_PHONEME_SHORT_PAUSE)
+                    rule = {"pau", pauseMs, false};
+                else
+                    rule = SpeechRule(*phone, speed);
+            }
+            // 個別に長さを丸めず、累積終了時刻を丸めて発話全体のずれを抑える。
+            elapsedMs += rule.ms;
+            const auto end = static_cast<std::size_t>(std::llround(elapsedMs / frameMs));
+            const auto frames = (std::max)(end, out.f0.size() + 1) - out.f0.size();
+            out.f0.insert(out.f0.end(), frames, rule.voiced ? voicedHz : 0.0);
+            return frames;
+        });
+        std::string error;
+        if (!out.Validate(&error)) throw std::runtime_error(error);
+        return out;
     }
 
-
-} // namespace NesoraFuru
+} // namespace nesora

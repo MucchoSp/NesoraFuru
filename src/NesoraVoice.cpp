@@ -45,7 +45,7 @@ NesoraSynthesizeVector NesoraFuruConstantData::GenerateVector(double len) const 
 
 
 int NesoraFuruVoice::LoadVoice(std::string filepath) {
-    std::ifstream stream(filepath);
+    std::ifstream stream(std::filesystem::u8path(filepath));
 
     if (!stream.is_open()) {
         //std::cout << "ファイルを開くのに失敗しちゃったよ" << std::endl;
@@ -66,6 +66,38 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
 }
 
 int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
+    if (!json.is_object()) throw std::invalid_argument("Expected a voice object");
+    if (json.contains("formatVersion")) {
+        const auto& version = json.at("formatVersion");
+        if (!version.is_number_integer() || (version != 1 && version != 2))
+            throw std::invalid_argument("Unsupported voice format version");
+    }
+    // 旧版の合成パラメーターも読み込む。両方あれば現行の値を優先する。
+    auto alias = [](nlohmann::json& obj, const char* oldKey, const char* key) {
+        if (!obj.contains(key) && obj.contains(oldKey)) obj[key] = obj.at(oldKey);
+    };
+    if (json.contains("consonants"))
+        for (auto& sound : json.at("consonants")) {
+            alias(sound, "vowelVetors", "vowelVectors");
+            alias(sound, "frequencys", "frequencies");
+        }
+    if (json.contains("formants"))
+        for (auto& bank : json.at("formants"))
+            for (auto& point : bank) alias(point, "intencity", "intensity");
+    if (json.contains("harmonics")) {
+        auto& h = json.at("harmonics");
+        alias(h, "intensitys", "intensities");
+        alias(h, "intencitys", "intensities");
+        alias(h, "evenIntencity", "evenIntensity");
+        alias(h, "oddIntencity", "oddIntensity");
+    }
+    if (json.contains("fricativeResponse")) alias(json.at("fricativeResponse"), "lowpass", "lowPass");
+    if (json.contains("phonation")) {
+        auto& p = json.at("phonation");
+        alias(p, "simmer", "shimmer");
+        alias(p, "creakProsobability", "creakProbability");
+        alias(p, "creakIntencity", "creakIntensity");
+    }
     if (!json.contains("name")) {
         //std::cout << "nameがないよ" << std::endl;
         throw std::invalid_argument("nameがないよ");
@@ -113,8 +145,8 @@ int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
     data.fricative = json.at("fricative").get<double>();
 
     if (json.contains("harmonics")) {
-        if (json.at("harmonics").contains("intensitys")) {
-            data.harmonicsIntensitys = json.at("harmonics").at("intensitys").get<std::vector<double>>();
+        if (json.at("harmonics").contains("intensities")) {
+            data.harmonicsIntensitys = json.at("harmonics").at("intensities").get<std::vector<double>>();
         }
         else {
             data.harmonicsIntensitys = {};
@@ -186,15 +218,15 @@ int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
     }
 
     if (json.contains("fricativeResponse")) {
-        if (json.at("fricativeResponse").contains("lowpass")) {
-            if (json.at("fricativeResponse").at("lowpass").contains("hz")) {
-                data.fricativeLowpassHz = json.at("fricativeResponse").at("lowpass").at("hz").get<double>();
+        if (json.at("fricativeResponse").contains("lowPass")) {
+            if (json.at("fricativeResponse").at("lowPass").contains("hz")) {
+                data.fricativeLowpassHz = json.at("fricativeResponse").at("lowPass").at("hz").get<double>();
             }
             else {
                 data.fricativeLowpassHz = 1000.0;
             }
-            if (json.at("fricativeResponse").at("lowpass").contains("q")) {
-                data.fricativeLowpassQ = json.at("fricativeResponse").at("lowpass").at("q").get<double>();
+            if (json.at("fricativeResponse").at("lowPass").contains("q")) {
+                data.fricativeLowpassQ = json.at("fricativeResponse").at("lowPass").at("q").get<double>();
             }
             else {
                 data.fricativeLowpassQ = 0.0;
@@ -230,9 +262,9 @@ int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
         data.fricativeHighpassQ = 0.0;
     }
     if (!std::isfinite(data.fricativeLowpassHz) || data.fricativeLowpassHz <= 0.0)
-        throw std::invalid_argument("fricativeResponse.lowpass.hzには正の周波数を指定してね");
+        throw std::invalid_argument("fricativeResponse.lowPass.hzには正の周波数を指定してね");
     if (!std::isfinite(data.fricativeLowpassQ) || data.fricativeLowpassQ < 0.0)
-        throw std::invalid_argument("fricativeResponse.lowpass.qには0以上を指定してね");
+        throw std::invalid_argument("fricativeResponse.lowPass.qには0以上を指定してね");
     if (!std::isfinite(data.fricativeHighpassHz) || data.fricativeHighpassHz <= 0.0)
         throw std::invalid_argument("fricativeResponse.highPass.hzには正の周波数を指定してね");
     if (!std::isfinite(data.fricativeHighpassQ) || data.fricativeHighpassQ < 0.0)

@@ -65,11 +65,11 @@ namespace nesora {
 	class NesoraAnalyzer {
 	public:
 
-		NesoraAnalyzer(const std::string& dictionary, const std::string& voice);
+		NesoraAnalyzer(const std::string& dictionary, const std::string& legacyModel);
 		NesoraAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator);
 		~NesoraAnalyzer();
 
-		int SetAnalyzer(const std::string& dictionary, const std::string& voice);
+		int SetAnalyzer(const std::string& dictionary, const std::string& legacyModel);
 		int SetAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator);
 
 		NesoraProsodyData Analyze(const std::string& script, double speed = 1.0);
@@ -78,18 +78,10 @@ namespace nesora {
 	private:
 
 		NesoraProsodyData Synthesize(double speed);
-		NesoraProsodyData SynthesizeHTS(double speed);
 		struct State;
 		std::unique_ptr<State> state_;
 
 		NesoraRuleProsodyGenerator ruleAnalyzer;
-
-		enum class Analyzer {
-			NONE,
-			HTS,
-			NESORA_RULE
-		} nowAnalyzer = Analyzer::NONE;
-
 	};
 
 	inline void from_json(const nlohmann::json& j, NesoraSegment& p) {

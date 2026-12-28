@@ -118,27 +118,10 @@ namespace nesora {
 
 
 	inline void from_json(const nlohmann::json& j, NesoraFuruConstantData& p) {
-		if (!j.contains("vowelVetors")) {
-			std::cout << "vowelVetorsがないよ" << std::endl;
-			return;
-		}
-		if (!j.contains("volumes")) {
-			std::cout << "volumesがないよ" << std::endl;
-			return;
-		}
-		if (!j.contains("fricatives")) {
-			std::cout << "fricativesがないよ" << std::endl;
-			return;
-		}
-		if (!j.contains("frequencys")) {
-			std::cout << "frequencysがないよ" << std::endl;
-			return;
-		}
-
-		p.vectors = j.at("vowelVetors").get<std::vector<NesoraTimeVariable<NesoraSynthesizeVowelVector>>>();
+		p.vectors = j.at("vowelVectors").get<std::vector<NesoraTimeVariable<NesoraSynthesizeVowelVector>>>();
 		p.volumes = j.at("volumes").get<std::vector<NesoraTimeVariable<double>>>();
 		p.fricatives = j.at("fricatives").get<std::vector<NesoraTimeVariable<double>>>();
-		p.frequencys = j.at("frequencys").get<std::vector<NesoraTimeVariable<double>>>();
+		p.frequencys = j.at("frequencies").get<std::vector<NesoraTimeVariable<double>>>();
 	}
 
 	struct NesoraFuruVoiceData {
@@ -236,8 +219,9 @@ namespace nesora {
 		int LoadVoiceFromJson(nlohmann::json voiceJson) {
 			return voice.LoadVoiceFromJson(voiceJson);
 		}
-		void SetAnalyzer(const std::string& dictionary, const std::string& model) {
-			analyzer = std::make_unique<NesoraAnalyzer>(dictionary, model);
+		// 旧 API の第 2 引数は互換性のために残し、モデルは読み込まない。
+		void SetAnalyzer(const std::string& dictionary, const std::string& = {}) {
+			SetRuleAnalyzer(dictionary);
 		}
 
 		void SetRuleAnalyzer(const std::string& dictionary) {

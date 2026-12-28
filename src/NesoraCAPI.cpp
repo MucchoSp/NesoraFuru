@@ -28,23 +28,19 @@ extern "C" int nesora_get_last_error_code(void) {
 }
 
 extern "C" const char* nesora_get_version(void) {
-    return "0-4.0.1.0";
+    return "0-4.0.6.0";
 }
 
 extern "C" unsigned int nesora_get_abi_version(void) {
     return 1;
 }
 
-// 辞書、声、文章を渡して、指定の場所にwavを出力する関数
-extern "C" const char* nesora_synthesize_wav(
-    const char* dictionary,  // Open JTalk の辞書フォルダ
-    const char* model,       // .htsvoice ファイル
-    const char* json,        // NesoraFuru.json
-    const char* text,        // 読み上げる文章（UTF-8）
-    const char* wav) noexcept
+// 一括合成は初期韻律を使う。韻律を指定する場合は nesora_set_rule_analyzer_from_file を使う。
+static const char* SynthesizeFile(const char* dictionary, const char* json, const char* text,
+                                  const char* wav, bool aques) noexcept
 {
     ClearError();
-    if (!dictionary || !*dictionary || !model || !*model ||
+    if (!dictionary || !*dictionary ||
         !json || !*json || !text || !*text || !wav || !*wav) {
         SetError(NESORA_ERROR_INVALID_ARGUMENT, __func__, "引数がNULLだよ。");
         return "A path or the input text is empty.";
@@ -52,14 +48,14 @@ extern "C" const char* nesora_synthesize_wav(
 
     try {
         nesora::NesoraFuru furu;
-        furu.SetAnalyzer(dictionary, model);
+        furu.SetRuleAnalyzer(dictionary);
 
         if (furu.LoadVoice(json)) {
             SetError(NESORA_ERROR_JSON, __func__, "JSONからパラメータが読めなかったよ。");
             return "Could not load voice parameters from JSON.";
         }
 
-        const auto samples = furu.Synthesize(text);
+        const auto samples = aques ? furu.SynthesizeAques(text) : furu.Synthesize(text);
         if (!writeWavFile(std::filesystem::u8path(wav), samples, 48000)) {
             SetError(NESORA_ERROR_FILE, __func__, "ファイルの書き出しに失敗しちゃった。");
             return "Could not write the WAV file.";
@@ -81,94 +77,22 @@ extern "C" const char* nesora_synthesize_wav(
 
 
 
-// 声、文章を渡して、指定の場所にwavを出力する関数
-// 辞書は所定位置にあるものを使う。
+// 第 2 引数は旧 ABI 用。nullptr でも従来のモデルパスでも同じ独自韻律を使う。
+extern "C" const char* nesora_synthesize_wav(const char* dictionary, const char*, const char* json,
+                                              const char* text, const char* wav) noexcept {
+    return SynthesizeFile(dictionary, json, text, wav, false);
+}
+
 extern "C" const char* nesora_synthesize_wav_from_default_dictionary(
-    const char* json,        // NesoraFuru.json
-    const char* text,        // 読み上げる文章（UTF-8）
-    const char* wav) noexcept
-{
-    ClearError();
-    if (!json || !*json || !text || !*text || !wav || !*wav) {
-        SetError(NESORA_ERROR_INVALID_ARGUMENT, __func__, "引数がNULLだよ。");
-        return "A path or the input text is empty.";
-    }
-
-    try {
-        nesora::NesoraFuru furu;
-        furu.SetAnalyzer("..\\dictionaries\\open_jtalk_dic_utf_8-1.11", "..\\dictionaries\\MMDAgent_Example-1.8\\Voice\\mei\\mei_normal.htsvoice");
-
-        if (furu.LoadVoice(json)) {
-            SetError(NESORA_ERROR_JSON, __func__, "JSONからパラメータが読めなかったよ。");
-            return "Could not load voice parameters from JSON.";
-        }
-
-        const auto samples = furu.Synthesize(text);
-        if (!writeWavFile(std::filesystem::u8path(wav), samples, 48000)) {
-            SetError(NESORA_ERROR_FILE, __func__, "ファイルの書き出しに失敗しちゃった。");
-            return "Could not write the WAV file.";
-        }
-
-        return nullptr;  // 成功
-    }
-    catch (const std::exception& e) {
-        static thread_local char message[1024];
-        std::snprintf(message, sizeof(message), "%s", e.what());
-        SetError(NESORA_ERROR_UNKNOWN, __func__, e.what());
-        return message;
-    }
-    catch (...) {
-        SetError(NESORA_ERROR_UNKNOWN, __func__, "不明なエラーが発生しました。");
-        return "Unknown native error.";
-    }
+    const char* json, const char* text, const char* wav) noexcept {
+    // 旧シンボルは維持する。辞書引数がない場合は作業ディレクトリ自体を辞書とする。
+    return SynthesizeFile(".", json, text, wav, false);
 }
 
-
-
-// 辞書、声、文章を渡して、指定の場所にwavを出力する関数
-extern "C" const char* nesora_synthesize_wav_aques(
-    const char* dictionary,  // Open JTalk の辞書フォルダ
-    const char* model,       // .htsvoice ファイル
-    const char* json,        // NesoraFuru.json
-    const char* text,        // 読み上げる文章（UTF-8）
-    const char* wav) noexcept
-{
-    ClearError();
-    if (!dictionary || !*dictionary || !model || !*model ||
-        !json || !*json || !text || !*text || !wav || !*wav) {
-        SetError(NESORA_ERROR_INVALID_ARGUMENT, __func__, "引数がNULLだよ。");
-        return "A path or the input text is empty.";
-    }
-
-    try {
-        nesora::NesoraFuru furu;
-        furu.SetAnalyzer(dictionary, model);
-
-        if (furu.LoadVoice(json)) {
-            SetError(NESORA_ERROR_JSON, __func__, "JSONからパラメータが読めなかったよ。");
-            return "Could not load voice parameters from JSON.";
-        }
-
-        const auto samples = furu.SynthesizeAques(text);
-        if (!writeWavFile(std::filesystem::u8path(wav), samples, 48000)) {
-            SetError(NESORA_ERROR_FILE, __func__, "ファイルの書き出しに失敗しちゃった。");
-            return "Could not write the WAV file.";
-        }
-
-        return nullptr;  // 成功
-    }
-    catch (const std::exception& e) {
-        static thread_local char message[1024];
-        std::snprintf(message, sizeof(message), "%s", e.what());
-        SetError(NESORA_ERROR_UNKNOWN, __func__, e.what());
-        return message;
-    }
-    catch (...) {
-        SetError(NESORA_ERROR_UNKNOWN, __func__, "不明なエラーが発生しました。");
-        return "Unknown native error.";
-    }
+extern "C" const char* nesora_synthesize_wav_aques(const char* dictionary, const char*, const char* json,
+                                                    const char* text, const char* wav) noexcept {
+    return SynthesizeFile(dictionary, json, text, wav, true);
 }
-
 
 // インスタンス
 struct NesoraHandle {
@@ -242,27 +166,14 @@ extern "C" void nesora_destroy_wave(NesoraWaveHandle* handle) {
 }
 
 
-// 辞書・韻律モデル
-extern "C" int nesora_set_openjtalk_analyzer(NesoraHandle* handle, const char* dictionary, const char* model) {
-    ClearError();
-    if (!handle || !dictionary || !model)
-        return SetError(NESORA_ERROR_INVALID_ARGUMENT, __func__, "引数がNULLだよ。");
-
-    try {
-        handle->engine.SetAnalyzer(dictionary, model);
-        return NESORA_OK;
-    }
-    catch (const std::exception& e) {
-        return SetError(NESORA_ERROR_DICTIONARY, __func__, e.what());
-    }
-    catch (...) {
-        return SetError(NESORA_ERROR_UNKNOWN, __func__, "不明なエラーが発生しました。");
-    }
+// 旧 API のモデル引数は参照しない。
+extern "C" int nesora_set_openjtalk_analyzer(NesoraHandle* handle, const char* dictionary, const char*) {
+    return nesora_set_rule_analyzer(handle, dictionary);
 }
 
 extern "C" int nesora_set_rule_analyzer(NesoraHandle* handle, const char* dictionary) {
     ClearError();
-    if (!handle || !dictionary)
+    if (!handle || !dictionary || !*dictionary)
         return SetError(NESORA_ERROR_INVALID_ARGUMENT, __func__, "引数がNULLだよ。");
 
     try {

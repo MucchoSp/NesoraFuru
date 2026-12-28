@@ -8,22 +8,16 @@ endif()
 
 project(NesoraFuru LANGUAGES C CXX)
 
-# 古い hts_engine_API の CMake 設定を CMake 4 でも読み込む。
-set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
-
 add_subdirectory(lib/json)
 
-# Open JTalk と hts_engine API を共有ライブラリに組み込む。
-function(nesora_furu_add_native_dependencies)
+# Open JTalk は読み・アクセント句の解析にのみ使用する。
+function(nesora_furu_add_openjtalk)
   set(BUILD_SHARED_LIBS OFF)
-  add_subdirectory(lib/hts_engine_API/src)
   add_subdirectory(lib/open_jtalk/src)
 endfunction()
 
-nesora_furu_add_native_dependencies()
-set_target_properties(hts_engine_API openjtalk
-  PROPERTIES POSITION_INDEPENDENT_CODE ON
-)
+nesora_furu_add_openjtalk()
+set_target_properties(openjtalk PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(NesoraFuruLib SHARED
   src/NesoraFuru.cpp
@@ -34,7 +28,6 @@ add_library(NesoraFuruLib SHARED
   src/NesoraVoice.cpp
   src/NesoraCAPI.cpp)
 add_library(NesoraFuru::NesoraFuru ALIAS NesoraFuruLib)
-
 set_target_properties(NesoraFuruLib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 target_compile_features(NesoraFuruLib PUBLIC cxx_std_17)
 
@@ -42,7 +35,6 @@ set(open_jtalk_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/lib/open_jtalk/src")
 target_include_directories(NesoraFuruLib
   PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/lib/hts_engine_API/src/include"
     "${open_jtalk_source_dir}/jpcommon"
     "${open_jtalk_source_dir}/mecab/src"
     "${open_jtalk_source_dir}/mecab2njd"
@@ -59,7 +51,7 @@ target_include_directories(NesoraFuruLib
 
 target_link_libraries(NesoraFuruLib
   PUBLIC nlohmann_json::nlohmann_json
-  PRIVATE openjtalk hts_engine_API
+  PRIVATE openjtalk
 )
 
 add_executable(NesoraFuru src/main.cpp)

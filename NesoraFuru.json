@@ -1,8 +1,9 @@
 {
+  "formatVersion": 2,
   "name": "Nesora Furu",
   "version": "0-4-3.0",
-  "parent": "むーちょsp",
-  "parentNesora": "",
+  "author": "むーちょsp",
+  "parentCharacterName": "",
   "description": "音諳ふるです。",
   "ID": "2cbc153c139f4155ae976280025712ca",
   "f0": 261.63,
@@ -13,252 +14,252 @@
     "A": [
       {
         "frequency": 1300,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 4280,
-        "intencity": 0.908,
+        "intensity": 0.908,
         "width": 1300
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "a": [
       {
         "frequency": 1300,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 4180,
-        "intencity": 0.935,
+        "intensity": 0.935,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "u": [
       {
         "frequency": 600,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 4280,
-        "intencity": 0.813,
+        "intensity": 0.813,
         "width": 1300
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "i": [
       {
         "frequency": 600,
-        "intencity": 0.935,
+        "intensity": 0.935,
         "width": 1300
       },
       {
         "frequency": 4180,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "n": [
       {
         "frequency": 600,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 3080,
-        "intencity": 0.0,
+        "intensity": 0.0,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ],
     "m": [
       {
         "frequency": 950,
-        "intencity": 1.0,
+        "intensity": 1.0,
         "width": 1300
       },
       {
         "frequency": 3080,
-        "intencity": 0.0,
+        "intensity": 0.0,
         "width": 1500
       },
       {
         "frequency": 6800,
-        "intencity": 0.637,
+        "intensity": 0.637,
         "width": 1300
       },
       {
         "frequency": 8500,
-        "intencity": 0.393,
+        "intensity": 0.393,
         "width": 600
       },
       {
         "frequency": 10500,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 1300
       },
       {
         "frequency": 12300,
-        "intencity": 0.325,
+        "intensity": 0.325,
         "width": 600
       },
       {
         "frequency": 13700,
-        "intencity": 0.447,
+        "intensity": 0.447,
         "width": 1700
       },
       {
         "frequency": 17000,
-        "intencity": 0.108,
+        "intensity": 0.108,
         "width": 1500
       }
     ]
@@ -266,7 +267,7 @@
 
   "consonants": {
     "k": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 0.0 ]
@@ -295,10 +296,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "t": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -327,10 +328,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "p": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 0.0 ]
@@ -359,11 +360,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "ts": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -392,10 +393,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "ch": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -424,11 +425,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "g": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 1.0 ]
@@ -470,10 +471,10 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "d": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -515,10 +516,10 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "b": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 1.0 ]
@@ -560,11 +561,11 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
 
     "j": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -606,11 +607,11 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
 
     "s": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -644,10 +645,10 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "h": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 0.0 ]
@@ -681,10 +682,10 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "f": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 0.0 ]
@@ -718,10 +719,10 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "sh": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -755,11 +756,11 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
 
     "y": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -780,10 +781,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "w": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 0.0 ]
@@ -804,10 +805,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "n": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 1.0 ]
@@ -828,10 +829,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "m": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -852,11 +853,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "r": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -881,11 +882,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "ky": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 0.0 ]
@@ -922,10 +923,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "ny": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 1.0 ]
@@ -950,10 +951,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "ry": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -982,7 +983,7 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     }
   }
 }

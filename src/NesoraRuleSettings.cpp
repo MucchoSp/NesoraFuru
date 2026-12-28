@@ -46,12 +46,14 @@ namespace nesora {
 
         void ReadSettings(Json root, RuleProsodySettings& r) {
             if (!root.is_object()) throw std::invalid_argument("Expected a JSON object");
+            for (const auto key : {"version", "formatVersion"}) {
+                if (root.contains(key) && (!root.at(key).is_number_integer() || root.at(key) != 1))
+                    throw std::invalid_argument("Expected prosody format version 1");
+                root.erase(key);
+            }
             if (root.contains("type") && root.at("type") != "rule")
                 throw std::invalid_argument("Expected type 'rule'");
-            if (root.contains("version") && (!root.at("version").is_number_integer() || root.at("version") != 1))
-                throw std::invalid_argument("Expected version 1");
             root.erase("type");
-            root.erase("version");
             auto duration = TakeSection(root, "duration");
             auto pitch = TakeSection(root, "pitch");
             auto micro = TakeSection(root, "microprosody");

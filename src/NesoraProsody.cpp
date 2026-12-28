@@ -2,7 +2,7 @@
 #include "NesoraProsody.h"
 #include "NesoraRuleSettings.h"
 
-#include <HTS_engine.h>
+#include <cstring>
 #include <mecab.h>
 #include <njd.h>
 #include <jpcommon.h>
@@ -306,27 +306,22 @@ namespace nesora {
         Mecab mecab;
         NJD njd;
         JPCommon jp;
-        HTS_Engine engine;
 
         State() {
             Mecab_initialize(&mecab);
             NJD_initialize(&njd);
             JPCommon_initialize(&jp);
-            HTS_Engine_initialize(&engine);
         }
         void LoadDictionary(const std::string& dictionary) {
             if (!Mecab_load(&mecab, dictionary.c_str()))
                 throw std::runtime_error("Cannot load Open JTalk dictionary: " + dictionary);
         }
         ~State() {
-            HTS_Engine_refresh(&engine);  // 1.10 の clear は発話バッファを解放しない
-            HTS_Engine_clear(&engine);
             JPCommon_clear(&jp);
             NJD_clear(&njd);
             Mecab_clear(&mecab);
         }
         void reset_utterance() {
-            HTS_Engine_refresh(&engine);
             JPCommon_refresh(&jp);
             NJD_refresh(&njd);
             Mecab_refresh(&mecab);
@@ -335,26 +330,16 @@ namespace nesora {
 
 	NesoraAnalyzer::~NesoraAnalyzer() = default;
 
-    NesoraAnalyzer::NesoraAnalyzer(const std::string& dictionary, const std::string& voice) {
-        SetAnalyzer(dictionary, voice);
-    }
+    // Keep the former model-taking overloads for existing callers.
+    NesoraAnalyzer::NesoraAnalyzer(const std::string& dictionary, const std::string&)
+        : NesoraAnalyzer(dictionary, NesoraRuleProsodyGenerator{}) {}
 
     NesoraAnalyzer::NesoraAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator) {
         SetAnalyzer(dictionary, generator);
     }
 
-    int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const std::string& voice) {
-        auto next = std::make_unique<State>();
-        next->LoadDictionary(dictionary);
-        std::string path = voice;
-        char* models[] = { path.data() };  // hts_engine 1.10 takes char**
-        if (!HTS_Engine_load(&next->engine, models, 1))
-            throw std::runtime_error("Cannot load HTS voice: " + voice);
-        if (std::strcmp(HTS_Engine_get_fullcontext_label_format(&next->engine), "HTS_TTS_JPN") != 0)
-            throw std::invalid_argument("Expected a Japanese HTS_TTS_JPN voice");
-        state_ = std::move(next);
-        nowAnalyzer = Analyzer::HTS;
-        return 0;
+    int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const std::string&) {
+        return SetAnalyzer(dictionary, NesoraRuleProsodyGenerator{});
     }
 
     int NesoraAnalyzer::SetAnalyzer(const std::string& dictionary, const NesoraRuleProsodyGenerator& generator) {
@@ -362,7 +347,6 @@ namespace nesora {
         next->LoadDictionary(dictionary);
         ruleAnalyzer = generator;
         state_ = std::move(next);
-        nowAnalyzer = Analyzer::NESORA_RULE;
         return 0;
     }
 
@@ -397,14 +381,7 @@ namespace nesora {
     NesoraProsodyData NesoraAnalyzer::AnalyzeAques(const std::string& kana, double speed) {
         state_->reset_utterance();
         aqkana::parse(state_->jp, kana);
-        auto out = Synthesize(speed);
-        if (nowAnalyzer == Analyzer::NESORA_RULE) return out;
-        // 入力で無声化を指定した母音は、その区間の F0 も無声とする。
-        for (const auto& p : out.phones) {
-            if (p.text == "I" || p.text == "U")
-                std::fill(out.f0.begin() + p.begin_frame, out.f0.begin() + p.end_frame, 0.0);
-        }
-        return out;
+        return Synthesize(speed);
     }
 
     namespace {
@@ -626,44 +603,7 @@ namespace nesora {
     NesoraProsodyData NesoraAnalyzer::Synthesize(double speed) {
         auto& jp = state_->jp;
         if (jp.head) JPCommon_make_label(&jp);
-        if (nowAnalyzer == Analyzer::NESORA_RULE)
-            return ruleAnalyzer.Analyze(jp, speed);
-        if (nowAnalyzer == Analyzer::HTS)
-            return SynthesizeHTS(speed);
-        throw std::logic_error("No prosody generator selected");
-    }
-
-    NesoraProsodyData NesoraAnalyzer::SynthesizeHTS(double speed) {
-        CheckSpeed(speed);
-        auto& s = *state_;
-        auto* engine = &s.engine;
-        NesoraProsodyData out{};
-        out.frame_seconds = static_cast<double>(HTS_Engine_get_fperiod(engine))
-                        / HTS_Engine_get_sampling_frequency(engine);
-        out.frame_size = HTS_Engine_get_fperiod(engine);
-        const int count = JPCommon_get_label_size(&s.jp);
-        if (count <= 2) return out;
-
-        HTS_Engine_set_speed(engine, speed);
-        if (!HTS_Engine_synthesize_from_strings(engine, JPCommon_get_label_feature(&s.jp), count))
-            throw std::runtime_error("HTS synthesis failed");
-
-        const auto frame_count = HTS_Engine_get_total_frame(engine);
-        out.f0.reserve(frame_count);
-        for (std::size_t i = 0; i < frame_count; ++i) {
-            const double lf0 = HTS_Engine_get_generated_parameter(engine, 1, i, 0);
-            out.f0.push_back(lf0 == HTS_NODATA ? 0.0 : std::exp(lf0));
-        }
-
-        const auto states_per_phone = HTS_Engine_get_nstate(engine);
-        std::size_t state = 0;
-        BuildSegments(*s.jp.label, out, [&](const JPCommonLabelPhoneme*) {
-            std::size_t frames = 0;
-            for (std::size_t j = 0; j < states_per_phone; ++j)
-                frames += HTS_Engine_get_state_duration(engine, state++);
-            return frames;
-        });
-        return out;
+        return ruleAnalyzer.Analyze(jp, speed);
     }
 
     NesoraProsodyData NesoraRuleProsodyGenerator::Analyze(const JPCommon& jp, double speed) const {

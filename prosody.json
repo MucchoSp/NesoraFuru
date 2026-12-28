@@ -1,6 +1,6 @@
 {
   "type": "rule",
-  "version": 1,
+  "formatVersion": 1,
   "duration": {
     "silenceMs": 100.0,
     "pauseMs": 180.0,

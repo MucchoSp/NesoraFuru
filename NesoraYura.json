@@ -1,8 +1,9 @@
 {
+  "formatVersion": 2,
   "name": "Nesora Yura",
   "version": "0-5-0.0",
-  "parent": "むーちょsp",
-  "parentNesora": "Nesora Furu",
+  "author": "むーちょsp",
+  "parentCharacterName": "Nesora Furu",
   "description": "音諳ゆらです。",
   "ID": "8753da5582884d8a8f5d3dc137326f86",
   "f0": 261.63,
@@ -11,14 +12,14 @@
   "fricative": 0.5,
 
   "harmonics": {
-    "intensitys": [ 1.0, 1.0 ],
+    "intensities": [ 1.0, 1.0 ],
     "evenIntensity": 1.0,
     "oddIntensity": 1.0,
     "tilt": 1.0
   },
 
   "fricativeResponse": {
-    "lowpass": {
+    "lowPass": {
       "hz": 1000,
       "q": 0
     },
@@ -285,7 +286,7 @@
 
   "consonants": {
     "k": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 0.0 ]
@@ -314,10 +315,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "t": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -346,10 +347,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "p": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 0.0 ]
@@ -378,11 +379,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "ts": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -411,10 +412,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "ch": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -443,11 +444,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "g": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 1.0 ]
@@ -489,10 +490,10 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "d": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -534,10 +535,10 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "b": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 1.0 ]
@@ -579,11 +580,11 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
 
     "j": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -625,11 +626,11 @@
           "value": 0.9
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
 
     "s": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -663,10 +664,10 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "h": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 0.0 ]
@@ -700,10 +701,10 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "f": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 0.0 ]
@@ -737,10 +738,10 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
     "sh": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -774,11 +775,11 @@
           "value": 1.0
         }
       ],
-      "frequencys": []
+      "frequencies": []
     },
 
     "y": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 0.0 ]
@@ -799,10 +800,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "w": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 0.0, 0.0 ]
@@ -823,10 +824,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "n": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 1.0 ]
@@ -847,10 +848,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "m": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -871,11 +872,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "r": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -900,11 +901,11 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
 
     "ky": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 0.0 ]
@@ -941,10 +942,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "ny": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 1.0, 0.0, 1.0 ]
@@ -969,10 +970,10 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     },
     "ry": {
-      "vowelVetors": [
+      "vowelVectors": [
         {
           "time": 0.0,
           "vector": [ 0.0, 1.0, 1.0 ]
@@ -1001,7 +1002,7 @@
         }
       ],
       "fricatives": [],
-      "frequencys": []
+      "frequencies": []
     }
   },
 

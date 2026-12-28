@@ -34,7 +34,7 @@ extern "C" {
     } NesoraAccentPhraseInfo;
 
 
-    // 辞書・韻律モデル
+    // 互換 API。model は NULL 可、指定しても読み込まず音諳の初期韻律を使用する。
     int nesora_set_openjtalk_analyzer(NesoraHandle* handle, const char* dictionary, const char* model);
 
     // ルール韻律（音素ごとの継続時間、アクセント・自然下降・ダウンステップ・マイクロプロソディ・語尾による F0、48 kHz）。HTS モデルは不要。

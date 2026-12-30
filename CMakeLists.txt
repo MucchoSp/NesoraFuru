@@ -31,6 +31,12 @@ add_library(NesoraFuru::NesoraFuru ALIAS NesoraFuruLib)
 set_target_properties(NesoraFuruLib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 target_compile_features(NesoraFuruLib PUBLIC cxx_std_17)
 
+# Localized MSVC /showIncludes output may omit these dependencies from Ninja.
+if(MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
+  set_property(SOURCE src/NesoraProsody.cpp APPEND PROPERTY OBJECT_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/NesoraReading.h")
+endif()
+
 set(open_jtalk_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/lib/open_jtalk/src")
 target_include_directories(NesoraFuruLib
   PUBLIC

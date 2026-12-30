@@ -1,6 +1,7 @@
 #include "NesoraFuru.h"
 #include "NesoraProsody.h"
 #include "NesoraRuleSettings.h"
+#include "NesoraReading.h"
 
 #include <cstring>
 #include <mecab.h>
@@ -351,19 +352,28 @@ namespace nesora {
     }
 
     NesoraProsodyData NesoraAnalyzer::Analyze(const std::string& utf8, double speed) {
-        // 1 回につき有効な UTF-8 の短い発話を入力する。
         if (utf8.size() > 1023 || utf8.find('\0') != std::string::npos)
             throw std::invalid_argument("Expected one short UTF-8 utterance without NUL");
         auto& s = *state_;
         s.reset_utterance();
         if (utf8.empty()) return Synthesize(speed);
 
+        // text2mecab に渡す前に不完全な UTF-8 を検出する。
+        std::wstring_convert<std::codecvt_utf8<char32_t>, char32_t> codec;
+        codec.from_bytes(utf8);
+        if (codec.converted() != utf8.size()) throw std::invalid_argument("Incomplete UTF-8");
+
         // ASCII の全角化で 1 バイトが最大 3 バイトに増える。
         std::vector<char> normalized(3 * utf8.size() + 1);
         text2mecab(normalized.data(), utf8.c_str());
         if (std::strlen(normalized.data()) > 1023)
             throw std::invalid_argument("Split long input into shorter utterances");
-        if (!Mecab_analysis(&s.mecab, normalized.data()))
+
+        // 数字と記号だけ展開し、固有名詞を含む文全体の読みは辞書に任せる。
+        const auto text = codec.to_bytes(reading::Numbers(codec.from_bytes(normalized.data())));
+        if (text.size() > 1023)
+            throw std::invalid_argument("読みの展開後に上限を超えました。文章を短くしてください。");
+        if (!Mecab_analysis(&s.mecab, text.c_str()))
             throw std::runtime_error("MeCab analysis failed");
         if (!Mecab_get_size(&s.mecab)) return Synthesize(speed);
 

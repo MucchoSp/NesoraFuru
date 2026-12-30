@@ -43,7 +43,7 @@ extern "C" {
     // UTF-8 のパスで prosody.json を指定する。失敗時は現在の解析器を維持する。
     int nesora_set_rule_analyzer_from_file(NesoraHandle* handle, const char* dictionary, const char* prosody_path);
 
-    // 声
+    // 声。ファイル・JSON とも、読み込み失敗時は現在の声を維持する。
     int nesora_load_voice(NesoraHandle* handle, const char* filepath);
     int nesora_load_voice_json(NesoraHandle* handle, const char* json);
     double nesora_get_voice_f0(NesoraHandle* handle);
@@ -71,6 +71,7 @@ extern "C" {
     // 合成
     //const char* nesora_synthesize(NesoraHandle* handle, const char* text, double* output, size_t size);
     //const char* nesora_synthesize_prosody(NesoraHandle* handle, NesoraProsodyHandle* prosody, double* output, size_t size);
+    // WAV 出力は成功時に NULL を返す。音声が空の場合や保存に失敗した場合は出力先を変更しない。
     const char* nesora_synthesize_to_wav(NesoraHandle* handle, const char* text, const char* wav);
     const char* nesora_synthesize_prosody_to_wav(NesoraHandle* handle, NesoraProsodyHandle* prosody, const char* wav);
 

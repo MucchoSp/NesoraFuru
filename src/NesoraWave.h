@@ -1,6 +1,9 @@
-#include <iostream>
+#include <cerrno>
+#include <cstdio>
+#include <iterator>
+#include <random>
+#include <string>
 #include <vector>
-#include <fstream>
 #include <filesystem>
 #include <cstdint>
 #include <algorithm>
@@ -33,43 +36,64 @@ struct WavHeader {
 };
 #pragma pack(pop)
 
-// wavファイル出力関数
+// 出力先と同じディレクトリで書き終えてから置換する。失敗時は元の WAV を残す。
 inline bool writeWavFile(const std::filesystem::path& filename, const std::vector<double>& audioData, uint32_t sampleRate = 44100) {
-    std::ofstream file(filename, std::ios::binary);
-    if (!file) {
-        std::cerr << "ファイルを開けませんでした: " << filename << std::endl;
+    namespace fs = std::filesystem;
+    if (filename.empty() || audioData.empty() || !sampleRate || sampleRate > UINT32_MAX / 2 ||
+        audioData.size() > (UINT32_MAX - 36) / 2 ||
+        !std::all_of(audioData.begin(), audioData.end(), [](double x) { return std::isfinite(x); }))
         return false;
+
+    std::error_code ec;
+    const auto target = fs::absolute(filename, ec);
+    if (ec || !target.has_filename()) return false;
+    const auto status = fs::symlink_status(target, ec);
+    if (status.type() != fs::file_type::not_found && !fs::is_regular_file(status))
+        return false;
+
+    // 排他的に新規作成し、他の出力処理の一時ファイルには触れない。
+    std::random_device random;
+    fs::path temp;
+    std::FILE* file = nullptr;
+    for (int attempt = 0; attempt < 8 && !file; ++attempt) {
+        temp = target.parent_path() / (".nesora-" + std::to_string(random()) + ".tmp");
+        if (temp == target) continue;
+#ifdef _WIN32
+        const auto error = _wfopen_s(&file, temp.c_str(), L"wbx");
+        if (error && error != EEXIST) return false;
+#else
+        file = std::fopen(temp.c_str(), "wbx");
+        if (!file && errno != EEXIST) return false;
+#endif
     }
+    if (!file) return false;
 
-    uint16_t numChannels = 1;
-    uint16_t bitsPerSample = 16;
-
-    // ヘッダー情報の計算
     WavHeader header;
     header.sampleRate = sampleRate;
-    header.numChannels = numChannels;
-    header.bitsPerSample = bitsPerSample;
-    header.blockAlign = numChannels * (bitsPerSample / 8);
+    header.blockAlign = sizeof(int16_t);
     header.byteRate = sampleRate * header.blockAlign;
     header.subchunk2Size = static_cast<uint32_t>(audioData.size() * header.blockAlign);
     header.chunkSize = 36 + header.subchunk2Size;
 
-    // 1. ヘッダーの書き込み
-    file.write(reinterpret_cast<const char*>(&header), sizeof(header));
-
-    // 2. double (-1.0 ～ 1.0) を int16_t (-32768 ～ 32767) に変換して書き込み
-    for (double sample : audioData) {
-        // クリッピング処理（-1.0〜1.0 の範囲外を安全に制限）
-        sample = std::clamp(sample, -1.0, 1.0);
-
-        // 16bit整数にスケール変換
-        int16_t pcmSample = static_cast<int16_t>(sample * 32767.0);
-
-        file.write(reinterpret_cast<const char*>(&pcmSample), sizeof(pcmSample));
+    bool ok = std::fwrite(&header, sizeof(header), 1, file) == 1;
+    int16_t pcm[4096];
+    for (size_t offset = 0; ok && offset < audioData.size(); ) {
+        const auto count = (std::min)(std::size(pcm), audioData.size() - offset);
+        for (size_t i = 0; i < count; ++i) {
+            const double sample = audioData[offset + i];
+            pcm[i] = static_cast<int16_t>(std::clamp(sample, -1.0, 1.0) * 32767.0);
+        }
+        ok = std::fwrite(pcm, sizeof(int16_t), count, file) == count;
+        offset += count;
     }
-
-    file.close();
-    return !file.fail();
+    if (std::ferror(file)) ok = false;
+    if (std::fclose(file) != 0) ok = false;
+    if (ok) {
+        fs::rename(temp, target, ec);
+        if (!ec) return true;
+    }
+    fs::remove(temp, ec);
+    return false;
 }
 
 #endif // NESORA_WAVE

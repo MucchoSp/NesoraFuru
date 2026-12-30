@@ -34,47 +34,17 @@ namespace nesora {
 
 
 	inline void from_json(const nlohmann::json& j, NesoraFormantData& p) {
-		if (!j.contains("frequency")) {
-			std::cout << "frequencyがないよ" << std::endl;
-			return;
-		}
-		if (!j.contains("intensity")) {
-			std::cout << "intensityがないよ" << std::endl;
-			return;
-		}
-		if (!j.contains("width")) {
-			std::cout << "widthがないよ" << std::endl;
-			return;
-		}
 		p.f = j.at("frequency").get<double>();
 		p.h = j.at("intensity").get<double>();
 		p.w = j.at("width").get<double>();
 	}
 
 	inline void from_json(const nlohmann::json& j, NesoraTimeVariable<double>& p) {
-		if (!j.contains("time")) {
-			std::cout << "timeがないよ" << std::endl;
-			return;
-		}
-		if (!j.contains("value")) {
-			std::cout << "valueがないよ" << std::endl;
-			return;
-		}
-
 		p.time = j.at("time").get<double>();
 		p.v = j.at("value").get<double>();
 	}
 
 	inline void from_json(const nlohmann::json& j, NesoraTimeVariable<NesoraSynthesizeVowelVector>& p) {
-		if (!j.contains("time")) {
-			std::cout << "timeがないよ" << std::endl;
-			return;
-		}
-		if (!j.contains("vector")) {
-			std::cout << "vectorがないよ" << std::endl;
-			return;
-		}
-
 		p.time = j.at("time").get<double>();
 		p.v = j.at("vector").get<std::array<double, 3>>();
 	}

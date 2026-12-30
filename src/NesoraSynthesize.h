@@ -60,6 +60,8 @@ namespace nesora {
 		NesoraSynthesizeFormantData();
 		NesoraSynthesizeFormantData(const NesoraSynthesizeFormantData& nssfd);
 		NesoraSynthesizeFormantData& operator=(const NesoraSynthesizeFormantData& nssfd);
+		NesoraSynthesizeFormantData(NesoraSynthesizeFormantData&&) noexcept = default;
+		NesoraSynthesizeFormantData& operator=(NesoraSynthesizeFormantData&&) noexcept = default;
 
 		const NesoraSynthesizeFormantData operator*(const nsfloat&) const;
 		const NesoraSynthesizeFormantData operator/(const nsfloat&) const;

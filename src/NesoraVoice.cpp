@@ -1,5 +1,6 @@
 #include "NesoraFuru.h"
 #include <cmath>
+#include <type_traits>
 
 using namespace nesora;
 
@@ -65,7 +66,7 @@ int NesoraFuruVoice::LoadVoice(std::string filepath) {
     return LoadVoiceFromJson(json);
 }
 
-int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
+static NesoraFuruVoiceData ParseVoice(nlohmann::json& json) {
     if (!json.is_object()) throw std::invalid_argument("Expected a voice object");
     if (json.contains("formatVersion")) {
         const auto& version = json.at("formatVersion");
@@ -99,34 +100,22 @@ int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
         alias(p, "creakIntencity", "creakIntensity");
     }
     if (!json.contains("name")) {
-        //std::cout << "nameがないよ" << std::endl;
         throw std::invalid_argument("nameがないよ");
-        return 1;
     }
     if (!json.contains("version")) {
-        //std::cout << "versionがないよ" << std::endl;
         throw std::invalid_argument("versionがないよ");
-        return 1;
     }
     if (!json.contains("f0")) {
-        //std::cout << "f0がないよ" << std::endl;
         throw std::invalid_argument("f0がないよ");
-        return 1;
     }
     if (!json.contains("fricative")) {
-        //std::cout << "fricativeがないよ" << std::endl;
         throw std::invalid_argument("fricativeがないよ");
-        return 1;
     }
     if (!json.contains("formants")) {
-        //std::cout << "formantsがないよ" << std::endl;
         throw std::invalid_argument("formantsがないよ");
-        return 1;
     }
     if (!json.contains("consonants")) {
-        //std::cout << "consonantsがないよ" << std::endl;
         throw std::invalid_argument("consonantsがないよ");
-        return 1;
     }
 
     const double f0 = json.at("f0").get<double>();
@@ -137,6 +126,7 @@ int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
     if (!std::isfinite(scale) || scale < 0.0)
         throw std::invalid_argument("intonationScaleには0以上を指定してね");
 
+    NesoraFuruVoiceData data;
     data.name = json.at("name").get<std::string>();
     data.version = json.at("version").get<std::string>();
     data.f0 = f0;
@@ -282,7 +272,13 @@ int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
     }
 
     data.constants = json.at("consonants").get<std::map<std::string, NesoraFuruConstantData>>();
+    return data;
+}
 
+int NesoraFuruVoice::LoadVoiceFromJson(nlohmann::json json) {
+    // 全項目を読み終えてから、例外の発生しない代入で現在の声を更新する。
+    static_assert(std::is_nothrow_move_assignable_v<NesoraFuruVoiceData>);
+    data = ParseVoice(json);
     return 0;
 }
 

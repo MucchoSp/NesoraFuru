@@ -17,6 +17,18 @@ namespace {
         last_error_code = NESORA_OK;
         last_error[0] = '\0';
     }
+
+    const char* SaveWave(const char* function, const char* wav, const std::vector<double>& samples) {
+        if (samples.empty()) {
+            SetError(NESORA_ERROR_SYNTHESIS, function, "読み上げる音がありません。");
+            return "No audio samples were generated.";
+        }
+        if (!writeWavFile(std::filesystem::u8path(wav), samples, 48000)) {
+            SetError(NESORA_ERROR_FILE, function, "ファイルの書き出しに失敗しちゃった。");
+            return "Could not write the WAV file.";
+        }
+        return nullptr;
+    }
 }
 
 extern "C" const char* nesora_get_last_error(void) {
@@ -56,12 +68,7 @@ static const char* SynthesizeFile(const char* dictionary, const char* json, cons
         }
 
         const auto samples = aques ? furu.SynthesizeAques(text) : furu.Synthesize(text);
-        if (!writeWavFile(std::filesystem::u8path(wav), samples, 48000)) {
-            SetError(NESORA_ERROR_FILE, __func__, "ファイルの書き出しに失敗しちゃった。");
-            return "Could not write the WAV file.";
-        }
-
-        return nullptr;  // 成功
+        return SaveWave(__func__, wav, samples);
     }
     catch (const std::exception& e) {
         static thread_local char message[1024];
@@ -515,12 +522,7 @@ extern "C" const char* nesora_synthesize_to_wav(NesoraHandle* handle, const char
 
     try {
         const auto samples = handle->engine.Synthesize(text);
-        if (!writeWavFile(std::filesystem::u8path(wav), samples, 48000)) {
-            SetError(NESORA_ERROR_FILE, __func__, "ファイルの書き出しに失敗しちゃった。");
-            return "Could not write the WAV file.";
-        }
-
-        return nullptr;  // 成功
+        return SaveWave(__func__, wav, samples);
     }
     catch (const std::exception& e) {
         static thread_local char message[1024];
@@ -543,12 +545,7 @@ extern "C" const char* nesora_synthesize_prosody_to_wav(NesoraHandle* handle, Ne
 
     try {
         const auto samples = handle->engine.SynthesizeFromProsody(prosody->prosdy);
-        if (!writeWavFile(std::filesystem::u8path(wav), samples, 48000)) {
-            SetError(NESORA_ERROR_FILE, __func__, "ファイルの書き出しに失敗しちゃった。");
-            return "Could not write the WAV file.";
-        }
-
-        return nullptr;  // 成功
+        return SaveWave(__func__, wav, samples);
     }
     catch (const std::exception& e) {
         static thread_local char message[1024];

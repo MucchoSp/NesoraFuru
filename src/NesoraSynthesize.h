@@ -183,6 +183,7 @@ namespace nesora {
 		void AddCreakIntensity(nsfloat t, nsfloat creakIntensityData);
 
 		std::vector<nsfloat> MakeVoiceWave(const nsint& samplingFrequency);
+		std::vector<nsfloat> MakeVoiceWave(const nsint& samplingFrequency, nsint renderEnd, nsint sampleCount);
 		std::vector<nsfloat> MakePhonemeWave(const nsint& samplingFrequency);
 
 	};

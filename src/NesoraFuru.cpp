@@ -1,4 +1,6 @@
 #include "NesoraFuru.h"
+#include <algorithm>
+#include <limits>
 
 namespace nesora {
 
@@ -107,7 +109,17 @@ namespace nesora {
         if (prosody.phones.empty()) return {};
         if (std::abs(prosody.frame_seconds * samplingFrequency - prosody.frame_size) > 1e-6)
             throw std::invalid_argument("Prosody and output sampling rates differ");
-        return voice.GenerateSynthesizeVector(prosody, adjustPitch).SynthesizeFormant().MakeVoiceWave(samplingFrequency);
+        // 無音と閉鎖にはフォルマント制御点がない。発話全体と発音区間を韻律から決める。
+        const auto last = std::find_if(prosody.phones.rbegin(), prosody.phones.rend(),
+            [](const NesoraSegment& p) { return p.text != "sil" && p.text != "pau" && p.text != "cl"; });
+        if (last == prosody.phones.rend()) return {};
+        if (!prosody.frame_size || last->end_frame > prosody.f0.size() ||
+            prosody.f0.size() > (std::numeric_limits<nsint>::max)() / prosody.frame_size)
+            throw std::length_error("Invalid synthesis length");
+        const auto renderEnd = static_cast<nsint>(last->end_frame * prosody.frame_size);
+        const auto sampleCount = static_cast<nsint>(prosody.f0.size() * prosody.frame_size);
+        return voice.GenerateSynthesizeVector(prosody, adjustPitch).SynthesizeFormant()
+            .MakeVoiceWave(samplingFrequency, renderEnd, sampleCount);
     }
 
     NesoraProsodyData NesoraFuru::AnalyzeProsody(std::string script) {

@@ -2,6 +2,7 @@
 
 
 #include <iostream>
+#include <stdexcept>
 
 
 
@@ -651,11 +652,18 @@ namespace nesora {
 
 
 	std::vector<nsfloat> NesoraSynthesizeFormant::MakeVoiceWave(const nsint& samplingFrequency) {
+		const auto length = static_cast<nsint>(formants.GetMaxTime());
+		return MakeVoiceWave(samplingFrequency, length, length);
+	}
+
+	std::vector<nsfloat> NesoraSynthesizeFormant::MakeVoiceWave(const nsint& samplingFrequency, nsint renderEnd, nsint sampleCount) {
+		if (renderEnd < 0 || renderEnd > sampleCount)
+			throw std::length_error("Invalid waveform length");
 		const nsfloat samplingFrequency_inv = (nsfloat)1 / (nsfloat)samplingFrequency;
 		const nsfloat maxFrequency = (nsfloat)samplingFrequency / (nsfloat)2;
 		const size_t formantNum = formants.GetValue(0).buffer.size();
-		const nsint time = (nsint)formants.GetMaxTime();
-		std::vector<nsfloat> out(time);
+		// 末尾の閉鎖と無音はゼロのまま残し、最後の母音の音量変化は終端まで計算する。
+		std::vector<nsfloat> out(sampleCount);
 
 		formants.StartSequentialOrder();
 		freq.StartSequentialOrder();
@@ -690,7 +698,8 @@ namespace nesora {
 		double num = 0;
 		double oldOmegIndex = 0;
 		double nowjitter = 0.0, nowshimmer = 1.0;
-		for (nsint i = 0;i < time;i++) {
+		nsfloat peak = 0.0;
+		for (nsint i = 0; i < renderEnd; ++i) {
 			NesoraSynthesizeFormantData formant = formants.SequentialOrder();
 			nsfloat v = vol.SequentialOrder();
 			nsfloat fct = fric.SequentialOrder();
@@ -745,6 +754,9 @@ namespace nesora {
 					fricativeOut = fricativeHighpassFilter.Filter(fricativeLowpassFilter.Filter(fricativeOut));
 				}
 				out[i] = (voicedOut * (1 - fct) + fricativeOut * fct) * (v * nowshimmer);
+				if (!std::isfinite(out[i]))
+					throw std::runtime_error("Non-finite synthesized sample");
+				peak = (std::max)(peak, std::abs(out[i]));
 			}
 
 			nsfloat nowOmega0Int = 0;
@@ -758,8 +770,12 @@ namespace nesora {
 			}
 		}
 
-		
-
+		// PCM の範囲を超えた発話だけ、音量の相対関係を保って一律に下げる。
+		if (peak > 1.0) {
+			const nsfloat gain = 0.99 / peak;
+			for (nsint i = 0; i < renderEnd; ++i)
+				out[i] *= gain;
+		}
 		return out;
 	}
 

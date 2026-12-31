@@ -695,6 +695,12 @@ namespace nesora {
 		fricativeHighpassFilter.SetSamplingFreq(samplingFrequency);
 
 		std::vector<double> omega(maxFrequency / 100);
+		// 直前の有声サンプルと入力が一致する場合だけ、倍音ごとの計算結果を再利用する。
+		// 位相や乱数、フィルターの履歴はサンプルごとに進める。
+		std::vector<double> amplitude(omega.size()), phaseStep(omega.size()), tilt(omega.size());
+		NesoraSynthesizeFormantData previousFormant;
+		double previousPitch = 0, previousTilt = 0;
+		bool cached = false;
 		double num = 0;
 		double oldOmegIndex = 0;
 		double nowjitter = 0.0, nowshimmer = 1.0;
@@ -728,21 +734,36 @@ namespace nesora {
 			else {
 				nsfloat fricativeOut = 0, voicedOut = 0;
 				if (fct < 1) {
-					for (nsfloat x = 0;x < maxFrequency / f and x < omega.size();x++) {
-						omega[x] += std::modf(f * (x + 1.0) * samplingFrequency_inv, &num);
-						nsfloat fx = 0.0;
-						for (nsuint j = 0;j < formant.buffer.size();j++) {
-							const nsfloat x_minus_f_per_w = (((x + 1.0) * f) - formant.buffer[j].f) / formant.buffer[j].w;
-							fx += formant.buffer[j].h * std::exp(-x_minus_f_per_w * x_minus_f_per_w);
-						}
-						double gain = 1.0;
-						if (x < ints.size())
-							gain = ints[(size_t)x];
-						voicedOut += std::pow(10, (nsfloat)9 * (fx - (nsfloat)1.0) * (nsfloat)0.5) *	// フォルマントから計算した振幅
-										std::sin(PI2 * (nsfloat)omega[x]) *								// 元の波形
-										((((int)x + 1) % 2) == 0 ? eveni : oddi) *						// 偶奇の調整
-										std::pow(htilt, std::log2(x + 1.0)) * gain;						// スペクトル傾斜と直接指定
+					const bool samePitch = cached && f > 0 && f == previousPitch;
+					const bool sameSpectrum = samePitch && formant.buffer.size() == previousFormant.buffer.size()
+						&& formant == previousFormant;
+					if (!cached || htilt != previousTilt) {
+						for (size_t x = 0; x < tilt.size(); ++x)
+							tilt[x] = htilt == 1.0 ? 1.0 : std::pow(htilt, std::log2(x + 1.0));
+						previousTilt = htilt;
 					}
+
+					const double limit = maxFrequency / f;
+					for (size_t x = 0; x < omega.size() && x < limit; ++x) {
+						const double hz = f * (x + 1.0);
+						if (!samePitch)
+							phaseStep[x] = std::modf(hz * samplingFrequency_inv, &num);
+						omega[x] += phaseStep[x];
+						if (!sameSpectrum) {
+							double fx = 0.0;
+							for (const auto& band : formant.buffer) {
+								const double offset = (hz - band.f) / band.w;
+								fx += band.h * std::exp(-offset * offset);
+							}
+							amplitude[x] = std::pow(10.0, 9.0 * (fx - 1.0) * 0.5);
+						}
+						const double gain = x < ints.size() ? ints[x] : 1.0;
+						voicedOut += amplitude[x] * std::sin(PI2 * omega[x]) *
+							(x % 2 == 0 ? oddi : eveni) * tilt[x] * gain;
+					}
+					if (!sameSpectrum) previousFormant = formant;
+					previousPitch = f;
+					cached = true;
 				}
 
 				if (fct > 0) {

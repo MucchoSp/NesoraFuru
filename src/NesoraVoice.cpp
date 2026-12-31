@@ -1,4 +1,5 @@
 #include "NesoraFuru.h"
+#include <algorithm>
 #include <cmath>
 #include <type_traits>
 
@@ -288,6 +289,97 @@ void NesoraFuruVoice::SetNesoraFuru() {
 
 
 
+namespace {
+    using Consonant = NesoraFuruConstantData;
+    using Position = NesoraSynthesizeVowelVector;
+
+    // 標準子音の未登録時だけ使う制御点。声のフォルマント・音源・フィルターはそのまま使う。
+    // 時刻は秒。負の値は子音の終端からの距離を表す。
+    Consonant Stop(Position place, bool voiced) {
+        Consonant c;
+        c.vectors = {{0, place}, {-0.010, place}};
+        c.volumes = {{0, 0}, {-0.015, 0}, {-0.012, 1}, {-0.008, voiced ? 0.5 : 0.0}};
+        c.fricatives = {{-0.015, voiced ? 0.5 : 1.0}, {-0.010, voiced ? 0.5 : 1.0}};
+        return c;
+    }
+
+    Consonant Fricative(Position place, double noise, double delay = 0) {
+        Consonant c;
+        c.vectors = {{0, place}, {-0.010, place}};
+        c.volumes = {{0, 0}, {delay + 0.003, 1}, {-0.010, 1}};
+        if (delay > 0) c.volumes.insert(c.volumes.begin() + 1, {delay, 0});
+        c.fricatives = {{0, noise}, {-0.010, noise}};
+        return c;
+    }
+
+    Consonant Sonorant(Position place) {
+        Consonant c;
+        c.vectors = {{0, place}, {-0.010, place}};
+        c.volumes = {{0, 1}, {-0.010, 1}};
+        return c;
+    }
+
+    // 拗音・合拗音は前半の閉鎖や摩擦を残し、後半でイ・ウの位置を経て母音へ移る。
+    Consonant Glide(Consonant c, Position target) {
+        for (auto& p : c.volumes) if (p.time < 0) p.time -= 0.010;
+        for (auto& p : c.vectors) if (p.time < 0) p.time -= 0.010;
+        for (auto& p : c.fricatives) if (p.time < 0) p.time -= 0.010;
+        c.volumes.push_back({-0.010, 1});
+        c.vectors.push_back({-0.010, target});
+        if (!c.fricatives.empty()) c.fricatives.push_back({-0.010, 0});
+        return c;
+    }
+
+    const std::map<std::string, Consonant>& DefaultConsonants() {
+        using namespace NesoraVowelVectorConstant;
+        static const auto defaults = [] {
+            std::map<std::string, Consonant> c = {
+                {"k", Stop(A, false)}, {"g", Stop(A, true)},
+                {"t", Stop(I, false)}, {"d", Stop(I, true)},
+                {"p", Stop(U, false)}, {"b", Stop(U, true)},
+                {"s", Fricative(I, 1)}, {"z", Fricative(I, 0.65)},
+                {"sh", Fricative(E, 1)}, {"j", Fricative(E, 0.65, 0.010)},
+                {"ch", Fricative(E, 1, 0.010)}, {"ts", Fricative(I, 1, 0.010)},
+                {"h", Fricative(A, 1)}, {"f", Fricative(U, 1)}, {"v", Fricative(U, 0.55)},
+                {"n", Sonorant(nasalN)}, {"m", Sonorant(nasalM)},
+                {"r", Sonorant(flapR)}, {"y", Sonorant(I)}, {"w", Sonorant(U)}
+            };
+            c.at("r").volumes = {{0, 0}, {0.003, 0}, {-0.010, 1}};
+            for (const std::string base : {"k", "g", "t", "d", "n", "m", "h", "p", "b", "r"})
+                c.emplace(base + "y", Glide(c.at(base), I));
+            for (const std::string base : {"k", "g"})
+                c.emplace(base + "w", Glide(c.at(base), U));
+            return c;
+        }();
+        return defaults;
+    }
+
+    template<class T>
+    void AddConsonantTrack(const NesoraFuruVoiceData& voice, const NesoraSegment& p,
+                           size_t frameSize, double rate,
+                           std::vector<NesoraTimeVariable<T>> Consonant::* track,
+                           NesoraTimeArray<T>& output, double gain = 1) {
+        const auto found = voice.constants.find(p.text);
+        const Consonant* sound;
+        if (found != voice.constants.end()) {
+            // 空のトラックも制作者の設定として尊重する。
+            sound = &found->second;
+        } else {
+            const auto& defaults = DefaultConsonants();
+            const auto fallback = defaults.find(p.text);
+            if (fallback == defaults.end())
+                throw std::invalid_argument("Unsupported consonant: " + p.text);
+            sound = &fallback->second;
+            // 手動で短くした子音でも補完点が隣の音素に出ないようにする。
+            rate = (std::min)(rate, (p.end_frame - p.begin_frame) * frameSize / 0.030);
+        }
+        for (const auto& point : sound->*track) {
+            const auto origin = point.time < 0 ? p.end_frame : p.begin_frame;
+            output[origin * frameSize + point.time * rate] = point.v * gain;
+        }
+    }
+}
+
 NesoraTimeArray<NesoraSynthesizeVowelVector> NesoraFuruVoice::GenerateFromants(std::vector<NesoraSegment> segments, size_t frame_size, double sampling_frequency) {
     NesoraTimeArray<NesoraSynthesizeVowelVector> formants;
     const size_t paddingTime = 44;
@@ -321,19 +413,7 @@ NesoraTimeArray<NesoraSynthesizeVowelVector> NesoraFuruVoice::GenerateFromants(s
         else if (p.text == "pau" or p.text == "sil" or p.text == "cl") {
         }
         else {
-            const auto constant = data.constants.find(p.text);
-
-            if (constant == data.constants.end()) {
-                std::cout << p.text << " を何て読めばいいか分からないかも" << std::endl;
-            }
-            else {
-                for (const auto& vec : (*constant).second.vectors) {
-                    if (vec.time < 0.0)
-                        formants[p.end_frame * frame_size + vec.time * sampling_frequency] = vec.v;
-                    else
-                        formants[p.begin_frame * frame_size + vec.time * sampling_frequency] = vec.v;
-                }
-            }
+            AddConsonantTrack(data, p, frame_size, sampling_frequency, &Consonant::vectors, formants);
         }
     }
 
@@ -358,19 +438,7 @@ NesoraTimeArray<double> NesoraFuruVoice::GenerateFricatives(std::vector<NesoraSe
         else if (p.text == "pau" or p.text == "sil" or p.text == "cl") {
         }
         else {
-            const auto constant = data.constants.find(p.text);
-
-            if (constant == data.constants.end()) {
-                std::cout << p.text << " を何て読めばいいか分からないかも" << std::endl;
-            }
-            else {
-                for (const auto& vec : (*constant).second.fricatives) {
-                    if (vec.time < 0.0)
-                        fricatives[p.end_frame * frame_size + vec.time * sampling_frequency] = vec.v;
-                    else
-                        fricatives[p.begin_frame * frame_size + vec.time * sampling_frequency] = vec.v;
-                }
-            }
+            AddConsonantTrack(data, p, frame_size, sampling_frequency, &Consonant::fricatives, fricatives);
         }
     }
 
@@ -396,20 +464,7 @@ NesoraTimeArray<double> NesoraFuruVoice::GenerateVolumes(std::vector<NesoraSegme
             volumes[p.end_frame * frame_size - paddingTime] = 0;
         }
         else {
-            const auto constant = data.constants.find(p.text);
-
-            if (constant == data.constants.end()) {
-                std::cout << p.text << " を何て読めばいいか分からないかも" << std::endl;
-                std::cout << p.begin_frame << ":" << p.end_frame << std::endl;
-            }
-            else {
-                for (const auto& vec : (*constant).second.volumes) {
-                    if (vec.time < 0.0)
-                        volumes[p.end_frame * frame_size + vec.time * sampling_frequency] = vec.v * volume;
-                    else
-                        volumes[p.begin_frame * frame_size + vec.time * sampling_frequency] = vec.v * volume;
-                }
-            }
+            AddConsonantTrack(data, p, frame_size, sampling_frequency, &Consonant::volumes, volumes, volume);
         }
     }
 
